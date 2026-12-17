@@ -1,0 +1,199 @@
+{
+  "file_paths": {
+    "train": "Dataset\\CogBench_train.csv",
+    "validation": "Dataset\\CogBench_validation.csv",
+    "test": "Dataset\\CogBench_test.csv",
+    "human_annotated": "Dataset\\CogBench_human_annotated.csv",
+    "lexicon": "Dataset\\Blooms_Taxonomy.csv"
+  },
+  "row_counts": {
+    "train": 21827,
+    "validation": 2636,
+    "test": 2636,
+    "human_annotated": 739
+  },
+  "columns": {
+    "train": [
+      "question_id",
+      "question_text",
+      "question_type",
+      "subject",
+      "source",
+      "bloom_level",
+      "bloom_name",
+      "label_source",
+      "confidence",
+      "norm_text"
+    ],
+    "validation": [
+      "question_id",
+      "question_text",
+      "question_type",
+      "subject",
+      "source",
+      "bloom_level",
+      "bloom_name",
+      "label_source",
+      "confidence",
+      "norm_text"
+    ],
+    "test": [
+      "question_id",
+      "question_text",
+      "question_type",
+      "subject",
+      "source",
+      "bloom_level",
+      "bloom_name",
+      "label_source",
+      "confidence",
+      "norm_text"
+    ],
+    "human_annotated": [
+      "question_id",
+      "question_text",
+      "question_type",
+      "subject",
+      "source",
+      "bloom_level",
+      "bloom_name",
+      "label_source",
+      "confidence",
+      "norm_text"
+    ]
+  },
+  "id_overlaps": {
+    "id_train_validation": 0,
+    "id_train_test": 0,
+    "id_train_human_annotated": 739,
+    "id_validation_test": 0,
+    "id_validation_human_annotated": 0,
+    "id_test_human_annotated": 0
+  },
+  "text_overlaps": {
+    "text_train_validation": 0,
+    "text_train_test": 0,
+    "text_train_human_annotated": 739,
+    "text_validation_test": 0,
+    "text_validation_human_annotated": 0,
+    "text_test_human_annotated": 0
+  },
+  "train_bloom_counts": {
+    "4": 7789,
+    "3": 6817,
+    "1": 3065,
+    "2": 1995,
+    "5": 1645,
+    "6": 516
+  },
+  "val_bloom_counts": {
+    "4": 946,
+    "3": 842,
+    "1": 347,
+    "2": 251,
+    "5": 194,
+    "6": 56
+  },
+  "test_bloom_counts": {
+    "4": 927,
+    "3": 867,
+    "1": 368,
+    "2": 217,
+    "5": 209,
+    "6": 48
+  },
+  "human_bloom_counts": {
+    "6": 130,
+    "1": 126,
+    "2": 123,
+    "4": 123,
+    "5": 123,
+    "3": 114
+  },
+  "train_subjects": {
+    "physics": 4242,
+    "mathematics": 3733,
+    "biology": 2741,
+    "business": 2123,
+    "chemistry": 1862,
+    "psychology": 1313,
+    "economics": 1030,
+    "computer_science": 806,
+    "general": 739,
+    "political_science": 645,
+    "astronomy": 627,
+    "history": 598,
+    "sociology": 574,
+    "nursing": 489,
+    "philosophy": 182,
+    "anthropology": 123
+  },
+  "lexicon_stats": {
+    "Remember": {
+      "non_empty_count": 183,
+      "multi_word_count": 4,
+      "sample": [
+        "choose",
+        "chooses",
+        "chosen",
+        "choosing",
+        "chose"
+      ]
+    },
+    "Understand": {
+      "non_empty_count": 131,
+      "multi_word_count": 10,
+      "sample": [
+        "acquire",
+        "acquired",
+        "acquires",
+        "acquiring",
+        "add"
+      ]
+    },
+    "Apply": {
+      "non_empty_count": 361,
+      "multi_word_count": 20,
+      "sample": [
+        "act out",
+        "acts out",
+        "acted out",
+        "acting out",
+        "allocate"
+      ]
+    },
+    "Analyze": {
+      "non_empty_count": 292,
+      "multi_word_count": 28,
+      "sample": [
+        "accept",
+        "accepted",
+        "accepting",
+        "accepts",
+        "administer"
+      ]
+    },
+    "Evaluate": {
+      "non_empty_count": 216,
+      "multi_word_count": 4,
+      "sample": [
+        "advise",
+        "advised",
+        "advises",
+        "advising",
+        "agree"
+      ]
+    },
+    "Create": {
+      "non_empty_count": 296,
+      "multi_word_count": 14,
+      "sample": [
+        "abstract",
+        "abstracted",
+        "abstracting",
+        "abstracts",
+        "adapt"
+      ]
+    }
+  }
+}

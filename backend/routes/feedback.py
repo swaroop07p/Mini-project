@@ -1,0 +1,75 @@
+"""
+backend/routes/feedback.py - Teacher Feedback and Disagreement Intelligence Routes.
+Conforming to prompt.md Section 13.6 and 15.5.
+"""
+from fastapi import APIRouter, HTTPException, status, Depends
+from typing import Optional, List
+from backend.schemas.feedback import FeedbackSubmitRequest, FeedbackItem, FeedbackReviewRequest
+from backend.security import get_current_user, require_role
+from backend.database import db_manager
+from ml.lexicon import BLOOM_LEVEL_MAP
+
+router = APIRouter(prefix="/feedback", tags=["Feedback & Human Review"])
+
+@router.post("", response_model=FeedbackItem)
+def submit_feedback(
+    request: FeedbackSubmitRequest,
+    current_user: dict = Depends(get_current_user)
+):
+    """
+    Submits a teacher correction for a Bloom level prediction.
+    Saved as 'pending' unverified review item without auto-retraining.
+    """
+    orig_name = BLOOM_LEVEL_MAP.get(request.original_bloom_level, "Unknown")
+    corr_name = BLOOM_LEVEL_MAP.get(request.corrected_bloom_level, "Unknown")
+
+    doc = {
+        "user_id": current_user["user_id"],
+        "analysis_id": request.analysis_id,
+        "question_text": request.question_text.strip(),
+        "original_bloom_level": request.original_bloom_level,
+        "original_bloom_name": orig_name,
+        "corrected_bloom_level": request.corrected_bloom_level,
+        "corrected_bloom_name": corr_name,
+        "reason": request.reason.strip() if request.reason else None,
+        "status": "pending"
+    }
+
+    fid = db_manager.in_memory.insert_feedback(doc)
+    doc["id"] = fid
+    return FeedbackItem(**doc)
+
+@router.get("", response_model=List[FeedbackItem])
+def list_feedback(
+    status: Optional[str] = None,
+    current_user: dict = Depends(get_current_user)
+):
+    """Lists feedback records for educator review."""
+    items = db_manager.in_memory.list_feedback(status=status)
+    return [FeedbackItem(**i) for i in items]
+
+@router.post("/{feedback_id}/review", response_model=FeedbackItem)
+def review_feedback(
+    feedback_id: str,
+    review_req: FeedbackReviewRequest,
+    current_user: dict = Depends(require_role(["teacher", "admin"]))
+):
+    """Approves or rejects a submitted teacher correction."""
+    valid_statuses = ["approved", "rejected"]
+    if review_req.status not in valid_statuses:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Status must be one of {valid_statuses}."
+        )
+
+    updated = db_manager.in_memory.update_feedback_status(
+        fid=feedback_id,
+        new_status=review_req.status,
+        reviewer_id=current_user["user_id"]
+    )
+    if not updated:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Feedback record not found."
+        )
+    return FeedbackItem(**updated)

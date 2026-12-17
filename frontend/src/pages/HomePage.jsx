@@ -1,0 +1,456 @@
+import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  BrainCircuit,
+  CheckCircle2,
+  FileSpreadsheet,
+  FileText,
+  FlaskConical,
+  GraduationCap,
+  Lock,
+  Moon,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  AlertCircle,
+} from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
+import { publicApi, getErrorMessage } from '../services/api';
+import { BLOOM_LEVELS, SAMPLE_QUESTIONS } from '../utils/bloom';
+import PredictionResultCard from '../components/PredictionResultCard';
+
+export default function HomePage() {
+  const { isAuthenticated, user, capabilities } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+
+  const [questionText, setQuestionText] = useState('');
+  const [branch, setBranch] = useState('');
+  const [subject, setSubject] = useState('');
+  const [marks, setMarks] = useState('');
+  const [analyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState('');
+  const [result, setResult] = useState(null);
+
+  const taxonomy = capabilities?.engineering_taxonomy || {};
+  const availableSubjects =
+    branch && taxonomy[branch] ? Object.keys(taxonomy[branch].subjects || {}) : [];
+
+  const handleAnalyze = async (e) => {
+    e.preventDefault();
+    const trimmed = questionText.trim();
+    if (trimmed.length < 2) {
+      setError('Please enter a valid educational or engineering exam question.');
+      return;
+    }
+    setError('');
+    setAnalyzing(true);
+    try {
+      const payload = {
+        question_text: trimmed,
+        branch: branch || null,
+        subject: subject || null,
+        marks: marks ? Number(marks) : null,
+        save_to_history: false,
+      };
+      const data = await publicApi.analyzeGuest(payload);
+      setResult(data);
+    } catch (err) {
+      setError(getErrorMessage(err));
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const applySample = (sample) => {
+    setQuestionText(sample.text);
+    setBranch(sample.branch || '');
+    setSubject('');
+    setError('');
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
+      {/* Adaptive Top Navigation */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          <Link to="/" className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-teal-500 flex items-center justify-center text-white shadow-sm">
+              <Sparkles className="w-5 h-5" aria-hidden="true" />
+            </div>
+            <div>
+              <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
+                Question Intelligence System
+              </span>
+              <span className="hidden md:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                v{capabilities?.version || '2.0.0'}
+              </span>
+            </div>
+          </Link>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300" aria-label="Primary">
+            <a href="#analyzer" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+              Analyzer
+            </a>
+            <a href="#how-it-works" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+              How It Works
+            </a>
+            <a href="#bloom-framework" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+              Bloom&apos;s Taxonomy
+            </a>
+            <a href="#domains" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+              Supported Domains
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            >
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+
+            {isAuthenticated ? (
+              <Link to="/dashboard" className="btn-primary text-xs sm:text-sm">
+                Workspace ({user?.name?.split(' ')[0]})
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="btn-secondary text-xs sm:text-sm">
+                  Login
+                </Link>
+                <Link to="/signup" className="btn-primary text-xs sm:text-sm">
+                  Sign Up
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">
+        {/* Hero & Live Public Analyzer */}
+        <section id="analyzer" className="relative py-10 sm:py-14 px-4 sm:px-6 overflow-hidden">
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="text-center max-w-3xl mx-auto space-y-4">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold">
+                <BrainCircuit className="w-4 h-4" aria-hidden="true" />
+                <span>CogBench-Trained · Engineering Academics Ready · Zero External LLM Dependency</span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+                Beyond Bloom Classification:{' '}
+                <span className="bg-gradient-to-r from-brand-600 to-teal-500 bg-clip-text text-transparent">
+                  Explainable Question Intelligence
+                </span>
+              </h1>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Estimate Revised Bloom&apos;s Taxonomy cognitive demand, detect Engineering branches, courses &amp;
+                syllabus topics, inspect feature-level model evidence, and evaluate prediction reliability — instantly.
+              </p>
+            </div>
+
+            {/* Guest Single-Question Analyzer Card */}
+            <div className="surface-card p-5 sm:p-7 space-y-5 shadow-soft">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+                    Public Single-Question Analyzer
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    Try the live trained ML pipeline without signing in. Guest inputs are not saved by default.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">
+                    Try sample:
+                  </span>
+                  {SAMPLE_QUESTIONS.map((s) => (
+                    <button
+                      key={s.label}
+                      type="button"
+                      onClick={() => applySample(s)}
+                      className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 dark:bg-slate-800 dark:hover:bg-brand-950/60 dark:text-slate-300 dark:hover:text-brand-300 border border-slate-200 dark:border-slate-700 transition-colors"
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <form onSubmit={handleAnalyze} className="space-y-4">
+                <div>
+                  <label htmlFor="guest-question" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Question Text *
+                  </label>
+                  <textarea
+                    id="guest-question"
+                    rows={3}
+                    value={questionText}
+                    onChange={(e) => setQuestionText(e.target.value)}
+                    placeholder="Enter an exam or assignment question (e.g., 'Design a 4-bit synchronous binary counter using JK flip-flops...')"
+                    className="input-field resize-y text-sm sm:text-base"
+                    maxLength={5000}
+                    required
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label htmlFor="guest-branch" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Engineering Branch (Optional)
+                    </label>
+                    <select
+                      id="guest-branch"
+                      value={branch}
+                      onChange={(e) => {
+                        setBranch(e.target.value);
+                        setSubject('');
+                      }}
+                      className="input-field"
+                    >
+                      <option value="">Auto-Detect Branch</option>
+                      {(capabilities?.engineering_branches || []).map((b) => (
+                        <option key={b.code} value={b.code}>
+                          {b.code} — {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="guest-subject" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Subject / Course (Optional)
+                    </label>
+                    <select
+                      id="guest-subject"
+                      value={subject}
+                      onChange={(e) => setSubject(e.target.value)}
+                      className="input-field"
+                      disabled={!branch}
+                    >
+                      <option value="">{branch ? 'Auto-Detect Subject' : 'Auto-Detect (or select branch)'}</option>
+                      {availableSubjects.map((subj) => (
+                        <option key={subj} value={subj}>
+                          {subj}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div>
+                    <label htmlFor="guest-marks" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                      Assigned Marks (Optional)
+                    </label>
+                    <input
+                      id="guest-marks"
+                      type="number"
+                      min="0.5"
+                      step="0.5"
+                      value={marks}
+                      onChange={(e) => setMarks(e.target.value)}
+                      placeholder="e.g., 10"
+                      className="input-field"
+                    />
+                  </div>
+                </div>
+
+                {error && (
+                  <div role="alert" className="flex items-center gap-2 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs border border-rose-200 dark:border-rose-800">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Subject selector serves as context metadata and never alters the text-based Bloom classification model.
+                  </p>
+                  <button type="submit" disabled={analyzing} className="btn-primary px-6">
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                    {analyzing ? 'Running ML Inference...' : 'Analyze Cognitive Demand'}
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            {/* Live Prediction Result */}
+            {result && <PredictionResultCard result={result} />}
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section id="how-it-works" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/50">
+          <div className="max-w-6xl mx-auto space-y-8">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+                How the Prediction &amp; Reliability Pipeline Works
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Built around validated CogBench &amp; Engineering corpora with explicit uncertainty checks instead of fragile verb lookup rules.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+              {[
+                {
+                  step: '01',
+                  title: 'Conservative Preprocessing',
+                  desc: 'Preserves task phrasing, mathematical notation, operators, and negations across training and inference.',
+                  icon: BookOpen,
+                },
+                {
+                  step: '02',
+                  title: 'Soft-Voting NLP Ensemble',
+                  desc: 'Combines Word + Char TF-IDF n-grams and 32 position-weighted cognitive structural cues.',
+                  icon: BrainCircuit,
+                },
+                {
+                  step: '03',
+                  title: 'Calibration & OOD Checks',
+                  desc: 'Evaluates calibrated probabilities and curriculum similarity to flag Caution or Manual Review.',
+                  icon: ShieldCheck,
+                },
+                {
+                  step: '04',
+                  title: 'Engineering Hierarchy',
+                  desc: 'Resolves Engineering Branch, Subject, and Syllabus Topic across 6 streams and 25+ courses.',
+                  icon: GraduationCap,
+                },
+              ].map((item) => (
+                <div key={item.step} className="surface-card p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">
+                      STEP {item.step}
+                    </span>
+                    <item.icon className="w-5 h-5 text-slate-400" aria-hidden="true" />
+                  </div>
+                  <h3 className="font-bold text-slate-900 dark:text-white text-sm">{item.title}</h3>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Six Bloom Levels */}
+        <section id="bloom-framework" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800">
+          <div className="max-w-6xl mx-auto space-y-6">
+            <div>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+                Revised Bloom&apos;s Taxonomy Six-Class Framework
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
+                Consistent ordinal classification used across training, inference, analytics, and assessment blueprints.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {BLOOM_LEVELS.map((b) => (
+                <div key={b.level} className="surface-card p-5 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span
+                      className="inline-flex items-center gap-2 text-xs font-bold px-2.5 py-1 rounded-full text-white"
+                      style={{ backgroundColor: b.color }}
+                    >
+                      Level {b.level} · {b.name}
+                    </span>
+                  </div>
+                  <p className="text-xs font-medium text-slate-700 dark:text-slate-200">{b.operation}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 italic">
+                    Example: &ldquo;{b.example}&rdquo;
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Supported Domains & Educator Tools */}
+        <section id="domains" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/50">
+          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            <div className="space-y-4">
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
+                Supported Engineering Branches &amp; Academic Domains
+              </h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                Trained on CogBench across 16 multi-disciplinary subjects and extended with hierarchical Engineering curriculum profiles:
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {(capabilities?.engineering_branches || []).map((b) => (
+                  <div key={b.code} className="surface-muted p-3.5 flex items-center justify-between">
+                    <div>
+                      <div className="text-xs font-bold text-brand-700 dark:text-brand-300">{b.code}</div>
+                      <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{b.name}</div>
+                    </div>
+                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                      {b.subjects_count} courses
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="surface-card p-6 space-y-5 border-brand-200 dark:border-brand-800/70">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                <Lock className="w-4 h-4" aria-hidden="true" />
+                <span>Unlock Educator &amp; Assessment Workspace</span>
+              </div>
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+                Sign up for full paper analysis &amp; Cognitive Lab
+              </h3>
+              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                {[
+                  { icon: FileSpreadsheet, text: 'Batch CSV upload with column mapping & blank-row flagging' },
+                  { icon: FileText, text: 'PDF exam paper segmentation, marks extraction & review screen' },
+                  { icon: BarChart3, text: 'Marks-weighted Bloom analytics & downloadable CSV/PDF reports' },
+                  { icon: FlaskConical, text: 'Cognitive Robustness testing, Upgrader, Decomposition & Blueprint Optimiser' },
+                  { icon: CheckCircle2, text: 'Personal Question Bank, History & Human–AI Feedback Review Queue' },
+                ].map((f, i) => (
+                  <li key={i} className="flex items-start gap-2.5">
+                    <f.icon className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>{f.text}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="flex flex-wrap gap-3 pt-2">
+                <Link to={isAuthenticated ? '/dashboard' : '/signup'} className="btn-primary">
+                  {isAuthenticated ? 'Go to Dashboard' : 'Create Free Educator Account'}
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                {!isAuthenticated && (
+                  <Link to="/login" className="btn-secondary">
+                    Sign In
+                  </Link>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Attribution & Limitations Footer (prompt.md Section 7.5 & 25.1) */}
+      <footer className="border-t border-slate-200/80 dark:border-slate-800 py-8 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-950">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <p className="font-semibold text-slate-700 dark:text-slate-300">
+              Question Intelligence System — Explainable Assessment Analytics
+            </p>
+            <p>
+              Dataset attribution: CogBench (CC BY 4.0) · Note: CogBench contains predominantly silver-labelled items (~26,360) alongside 739 human-derived items. Predictions estimate suggested cognitive demand and assist, never replace, educator judgement.
+            </p>
+          </div>
+          <div className="shrink-0 font-mono text-[11px]">
+            Model v{capabilities?.version || '2.0.0'}
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

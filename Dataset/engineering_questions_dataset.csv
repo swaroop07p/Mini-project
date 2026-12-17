@@ -1,0 +1,187 @@
+question_text,branch,subject,topic,bloom_level
+Explain the working of Dijkstra's algorithm to find the shortest path in a weighted graph.,CSE,Data Structures & Algorithms,Shortest Path & MST,2
+Implement an algorithm to perform an in-order traversal of a binary search tree without recursion.,CSE,Data Structures & Algorithms,Trees & Hierarchical Structures,3
+Analyze the worst-case time complexity of QuickSort versus MergeSort and explain the pivot selection impact.,CSE,Data Structures & Algorithms,Complexity Analysis & Big-O,4
+Design an AVL tree insertion procedure that rebalances the tree using single and double rotations.,CSE,Data Structures & Algorithms,Binary Search Trees & AVL Trees,6
+Solve the 0/1 Knapsack problem using dynamic programming for given weights and values.,CSE,Data Structures & Algorithms,Dynamic Programming,3
+Compare the performance of linear probing and quadratic probing in hash table collision resolution.,CSE,Data Structures & Algorithms,Hashing & Hash Tables,4
+Define a binary search tree and list its fundamental operations.,CSE,Data Structures & Algorithms,Binary Search Trees & AVL Trees,1
+Evaluate whether a min-heap or sorted array is better for implementing a real-time priority queue and justify.,CSE,Data Structures & Algorithms,B-Trees & Heaps,5
+"Normalize the given relation R(A, B, C, D, E) with functional dependencies into BCNF and 3NF.",CSE,Database Management Systems,Normalization & Dependencies,4
+Explain ACID properties in transaction processing and how the write-ahead logging ensures durability.,CSE,Database Management Systems,ACID Properties,2
+Construct an ER diagram for a hospital management system showing weak entities and cardinalities.,CSE,Database Management Systems,ER & Relational Modeling,6
+Write SQL queries to find employees whose salary is greater than the department average using correlated subqueries.,CSE,Database Management Systems,SQL Querying,3
+Explain how two-phase locking (2PL) protocol guarantees conflict serializability in concurrent schedules.,CSE,Database Management Systems,Two-Phase Locking (2PL),2
+Differate between B-trees and B+ trees in terms of disk I/O performance and range query handling.,CSE,Database Management Systems,B+ Tree Indexing,4
+Define a relational database and list the four ACID properties.,CSE,Database Management Systems,ACID Properties,1
+Evaluate whether B+ tree indexing or hash indexing is superior for banking range queries and justify.,CSE,Database Management Systems,B+ Tree Indexing,5
+Explain the concept of virtual memory and how page replacement algorithms like LRU minimize page faults.,CSE,Operating Systems,Virtual Memory & Page Replacement,2
+Apply the Banker's algorithm to determine if the given resource allocation state is safe and avoid deadlocks.,CSE,Operating Systems,Banker's Algorithm,3
+Compare Round Robin and Shortest Job First (SJF) CPU scheduling algorithms under heavy workload conditions.,CSE,Operating Systems,"CPU Scheduling (FCFS, SJF, RR)",4
+Solve the critical section problem using Peterson's algorithm and verify all three criteria.,CSE,Operating Systems,Synchronization & Concurrency,3
+Describe the internal structure of an inode in Unix file systems and how indirect blocks are referenced.,CSE,Operating Systems,Storage & File Systems,2
+State the four Coffman conditions necessary for a deadlock to occur in an operating system.,CSE,Operating Systems,Deadlocks & Prevention,1
+Design a multi-level feedback queue CPU scheduler that prevents starvation of long I/O-bound processes.,CSE,Operating Systems,"CPU Scheduling (FCFS, SJF, RR)",6
+Explain the three-way handshake process for establishing and terminating a TCP connection.,CSE,Computer Networks,TCP Handshake & Congestion Control,2
+Perform subnetting for the network 192.168.1.0/24 into 4 equal subnets and calculate the broadcast address.,CSE,Computer Networks,Subnetting & CIDR,3
+Compare distance vector routing and link state routing protocols in terms of convergence speed and routing overhead.,CSE,Computer Networks,"Routing Protocols (RIP, OSPF, BGP)",4
+Describe the working of CSMA/CD protocol in IEEE 802.3 Ethernet networks.,CSE,Computer Networks,"MAC Protocols (CSMA/CD, Aloha)",2
+Compute the CRC code for a given dataword using generator polynomial x^3 + x + 1.,CSE,Computer Networks,Error Control & CRC,3
+Formulate an architecture for a fault-tolerant distributed message broker supporting publish-subscribe semantics.,CSE,Computer Networks,"Application Layer (DNS, HTTP, SMTP)",6
+List the seven layers of the OSI reference model in order.,CSE,Computer Networks,OSI & TCP/IP Architecture,1
+Evaluate the suitability of UDP versus TCP for real-time video conferencing and justify your choice.,CSE,Computer Networks,Transport Layer & Reliability,5
+"Explain pipeline hazards (structural, data, control) and discuss techniques to mitigate them.",CSE,Computer Organization & Architecture,Pipelining & Hazards,2
+Calculate the hit ratio and average memory access time for a two-level cache memory hierarchy.,CSE,Computer Organization & Architecture,Memory Hierarchy & Cache,3
+Multiply two signed numbers using Booth's multiplication algorithm with step-by-step register states.,CSE,Computer Organization & Architecture,Booth's Multiplication,3
+"Contrast RISC and CISC architectures with respect to instruction formats, addressing modes, and pipelining.",CSE,Computer Organization & Architecture,RISC vs CISC,4
+Design a 4-way set-associative cache controller mapping 32-bit physical addresses.,CSE,Computer Organization & Architecture,"Cache Mapping (Direct, Set-Associative)",6
+Define Direct Memory Access (DMA) and state how cycle stealing works.,CSE,Computer Organization & Architecture,I/O Organization & DMA,1
+"Construct a Deterministic Finite Automaton (DFA) that accepts strings over {0, 1} ending with '011'.",CSE,Theory of Computation & Automata,DFA & NFA Construction,6
+Prove using the Pumping Lemma that the language L = {a^n b^n | n >= 0} is not regular.,CSE,Theory of Computation & Automata,Pumping Lemma & Non-Regularity,5
+Convert the given non-deterministic finite automaton (NFA) with epsilon transitions into an equivalent DFA.,CSE,Theory of Computation & Automata,DFA & NFA Construction,3
+Explain the concept of Turing machine halting problem and show why it is undecidable.,CSE,Theory of Computation & Automata,Decidability & Halting Problem,2
+Differentiate between Moore and Mealy finite state machines.,CSE,Theory of Computation & Automata,Finite Automata & Regular Languages,4
+State the four classes of the Chomsky hierarchy of formal grammars.,CSE,Theory of Computation & Automata,Chomsky Hierarchy,1
+Critique the limitations of the Waterfall SDLC model for rapidly changing startup requirements.,CSE,Software Engineering,"SDLC Models (Waterfall, Agile, Scrum)",5
+Compare Agile Scrum and Spiral software development models in terms of risk management and customer feedback.,CSE,Software Engineering,"SDLC Models (Waterfall, Agile, Scrum)",4
+Explain the difference between black-box testing and white-box software testing techniques.,CSE,Software Engineering,"Software Testing (White-box, Black-box)",2
+Calculate the cyclomatic complexity of the given control flow graph using V(G) = E - N + 2.,CSE,Software Engineering,"Software Testing (White-box, Black-box)",3
+Design a UML class diagram and use case diagram for an online university examination portal.,CSE,Software Engineering,Software Design & UML,6
+Define Software Requirements Specification (SRS) and list its key characteristics.,CSE,Software Engineering,Requirements Engineering & SRS,1
+Implement an Artificial Neural Network using backpropagation for image classification.,CSE,Artificial Intelligence & Machine Learning,Neural Networks & Deep Learning,3
+Explain the bias-variance trade-off and how L2 regularization mitigates overfitting in machine learning.,CSE,Artificial Intelligence & Machine Learning,Supervised & Unsupervised Learning,2
+Compare K-Means clustering and DBSCAN algorithms when handling non-spherical clusters and noise.,CSE,Artificial Intelligence & Machine Learning,Clustering & Dimensionality Reduction,4
+"Evaluate precision, recall, and F1-score for an imbalanced fraud detection model and justify metric selection.",CSE,Artificial Intelligence & Machine Learning,Classification & Regression,5
+Design a multi-layer convolutional neural network (CNN) pipeline for medical X-ray classification.,CSE,Artificial Intelligence & Machine Learning,Neural Networks & Deep Learning,6
+Define gradient descent and state the role of the learning rate hyperparameter.,CSE,Artificial Intelligence & Machine Learning,Optimization & Gradient Descent,1
+Simplify the given 4-variable Boolean function using Karnaugh Map (K-map) with don't care conditions.,ECE,Digital Electronics & Logic Design,Karnaugh Maps (K-map),3
+Design a 4-bit synchronous binary up/down counter using JK flip-flops and derive the excitation equations.,ECE,Digital Electronics & Logic Design,Registers & Counters,6
+Construct a full subtractor using two half subtractors and an OR gate.,ECE,Digital Electronics & Logic Design,Adders & Multiplexers,6
+Explain the race-around condition in JK flip-flops and describe how a Master-Slave JK flip-flop eliminates it.,ECE,Digital Electronics & Logic Design,"Flip-Flops (SR, JK, D, T)",2
+State De Morgan's theorems and list the universal logic gates.,ECE,Digital Electronics & Logic Design,Boolean Algebra & Simplification,1
+"Compare TTL and CMOS digital logic families in terms of power dissipation, propagation delay, and fan-out.",ECE,Digital Electronics & Logic Design,"Logic Families (TTL, CMOS)",4
+Compute the 8-point Discrete Fourier Transform (DFT) using radix-2 Decimation-in-Time (DIT) FFT algorithm.,ECE,Digital Signal Processing,"Radix-2 FFT (DIT, DIF)",3
+Design a digital Butterworth low-pass filter using the bilinear transformation method satisfying given passband and stopband specs.,ECE,Digital Signal Processing,IIR Filter Design,6
+Find the circular convolution of two finite duration sequences x1(n) and x2(n) using the DFT method.,ECE,Digital Signal Processing,DFT & FFT Algorithms,3
+"Explain the linear phase conditions in FIR filters and compare rectangular, Hamming, and Hanning window functions.",ECE,Digital Signal Processing,FIR Filter Design & Windows,4
+Define the Region of Convergence (ROC) of a Z-transform.,ECE,Digital Signal Processing,Z-Transform & Properties,1
+Evaluate whether an FIR or IIR filter architecture is preferable when strict linear phase is mandatory and justify.,ECE,Digital Signal Processing,FIR Filter Design & Windows,5
+Explain the internal architecture and register organization of the 8086 microprocessor.,ECE,Microprocessors & Microcontrollers,8086 Architecture & Assembly,2
+Write an 8051 assembly language program to generate a 2 kHz square wave using Timer 0 in Mode 2.,ECE,Microprocessors & Microcontrollers,Interrupts & Timers,6
+Interface an 8-bit ADC 0808 with the 8051 microcontroller and draw the timing diagram for data acquisition.,ECE,Microprocessors & Microcontrollers,ADC & DAC Interfacing,6
+Describe the operational modes of 8255 Programmable Peripheral Interface (PPI) in BSR and I/O mode.,ECE,Microprocessors & Microcontrollers,"Peripheral Interfacing (8255, 8254, 8259)",2
+List the hardware interrupts of the 8085 microprocessor in order of priority.,ECE,Microprocessors & Microcontrollers,8085 Microprocessor Architecture,1
+Compare memory-mapped I/O and I/O-mapped I/O interfacing schemes in 8086 systems.,ECE,Microprocessors & Microcontrollers,Addressing Modes & Instruction Set,4
+Derive the closed-loop voltage gain expression for an inverting and non-inverting operational amplifier.,ECE,Analog Circuits & Linear ICs,Inverting & Non-Inverting Op-Amp,4
+Design a Schmitt trigger using op-amp 741 with upper threshold voltage UTP = 3V and lower threshold voltage LTP = -2V.,ECE,Analog Circuits & Linear ICs,Schmitt Trigger & Comparators,6
+Explain the internal block diagram of 555 timer and design an astable multivibrator for a 10 kHz output frequency.,ECE,Analog Circuits & Linear ICs,555 Timer & Multivibrators,6
+Define Common Mode Rejection Ratio (CMRR) and slew rate of an operational amplifier.,ECE,Analog Circuits & Linear ICs,Op-Amp Fundamentals & Configurations,1
+"Compare Class A, Class B, and Class AB BJT power amplifiers in terms of efficiency and crossover distortion.",ECE,Analog Circuits & Linear ICs,BJT & MOSFET Amplifiers,4
+Explain the superheterodyne AM receiver block diagram and the function of the intermediate frequency stage.,ECE,Communication Systems,"Analog Modulation (AM, FM, PM)",2
+Calculate the Shannon channel capacity of a noisy channel with 10 kHz bandwidth and 30 dB SNR.,ECE,Communication Systems,Information Theory & Channel Capacity,3
+"Compare BPSK, QPSK, and 16-QAM digital modulation schemes with respect to bandwidth efficiency and bit error rate.",ECE,Communication Systems,"Digital Modulation (ASK, FSK, PSK, QAM)",4
+"Explain Pulse Code Modulation (PCM) sampling, uniform quantization, and companding.",ECE,Communication Systems,"Sampling & Quantization (PCM, DPCM)",2
+Evaluate OFDM against single-carrier modulation under frequency-selective multipath fading channels.,ECE,Communication Systems,Wireless & Cellular Communication,5
+Design a static CMOS logic gate realizing the Boolean function Y = (A + B) * C.,ECE,VLSI Design,CMOS Inverter & Layout,6
+Explain the Voltage Transfer Characteristic (VTC) of a CMOS inverter and define noise margins.,ECE,VLSI Design,CMOS Inverter & Layout,2
+"Compare static CMOS logic and dynamic domino CMOS logic in terms of area, speed, and power dissipation.",ECE,VLSI Design,Static & Dynamic CMOS Logic,4
+Write a Verilog HDL behavioral model and testbench for a 4-to-1 multiplexer.,ECE,VLSI Design,Verilog / VHDL Modeling,3
+Define setup time and hold time in synchronous FPGA flip-flops.,ECE,VLSI Design,FPGA Architecture & Synthesis,1
+State and prove Thevenin's and Norton's theorems for an AC circuit containing dependent sources.,EEE,Electric Circuit Analysis,"Network Theorems (Thevenin, Norton, Superposition)",5
+"Calculate the resonant frequency, quality factor (Q), and bandwidth for a series RLC circuit.",EEE,Electric Circuit Analysis,Series & Parallel RLC,3
+Derive the transient response of an RL circuit subjected to a step DC voltage input using Laplace transforms.,EEE,Electric Circuit Analysis,Transient Analysis,4
+Find the Z-parameters and ABCD transmission parameters for the given symmetrical two-port network.,EEE,Electric Circuit Analysis,"Two-Port Networks (Z, Y, ABCD, h)",3
+Calculate the equivalent Thevenin voltage and resistance across load terminals A-B for the given circuit.,EEE,Electric Circuit Analysis,"Network Theorems (Thevenin, Norton, Superposition)",3
+State Kirchhoff's Current Law (KCL) and Kirchhoff's Voltage Law (KVL).,EEE,Electric Circuit Analysis,"Basic Circuit Laws (KCL, KVL)",1
+Derive the EMF equation of a single-phase transformer and explain the core losses (hysteresis and eddy current).,EEE,Electrical Machines,Transformers & Equivalent Circuit,4
+Explain the torque-slip characteristics of a three-phase induction motor and derive the condition for maximum torque.,EEE,Electrical Machines,Torque-Slip Characteristics,4
+Describe the open-circuit and short-circuit tests on a single-phase transformer to determine its equivalent circuit parameters.,EEE,Electrical Machines,Transformer Tests (OC & SC),2
+Explain the methods of speed control of a DC shunt motor using armature voltage control and flux weakening.,EEE,Electrical Machines,Speed Control of DC Motors,2
+Describe the working principle of a DC shunt motor and state Fleming's left-hand rule.,EEE,Electrical Machines,DC Generators & Motors,2
+Evaluate the suitability of a DC series motor versus a three-phase induction motor for electric traction.,EEE,Electrical Machines,DC Generators & Motors,5
+Explain the Ferranti effect in long transmission lines and calculate the sending end voltage using nominal-pi method.,EEE,Power Systems,Ferranti Effect & Performance Models,3
+Perform a fault analysis for a single line-to-ground (SLG) unsymmetrical fault using symmetrical components.,EEE,Power Systems,Fault Analysis (Symmetrical & Unsymmetrical),4
+Describe the operating principle of a differential relay for the protection of power transformers.,EEE,Power Systems,Power System Protection & Relays,2
+Compare Gauss-Seidel and Newton-Raphson load flow methods in terms of convergence and memory requirements.,EEE,Power Systems,"Load Flow Studies (Gauss-Seidel, Newton-Raphson)",4
+Explain the arc extinction mechanism in an SF6 high-voltage circuit breaker.,EEE,Power Systems,Circuit Breakers,2
+Construct the root locus plot for a unity feedback system with open-loop transfer function G(s) = K / (s(s+2)(s+4)).,EEE,Control Systems,Root Locus Technique,6
+Determine the gain margin and phase margin of the system from its asymptotic Bode plot.,EEE,Control Systems,Frequency Domain & Bode Plots,4
+"Derive the transfer function of a second-order control system and calculate rise time, peak overshoot, and settling time.",EEE,Control Systems,Time Domain Analysis & Step Response,4
+Apply Routh-Hurwitz stability criterion to determine the stability of the polynomial s^4 + 2s^3 + 3s^2 + 4s + 5 = 0.,EEE,Control Systems,Stability & Routh-Hurwitz Criterion,3
+Calculate the state transition matrix and verify controllability and observability for the given state-space model.,EEE,Control Systems,State Space Analysis,3
+Design a PID controller tuning strategy to reduce steady-state error and overshoot.,EEE,Control Systems,PID Controllers & Compensators,6
+Explain the V-I and switching characteristics of a Silicon Controlled Rectifier (SCR / Thyristor).,EEE,Power Electronics,"Power Semiconductor Devices (SCR, MOSFET, IGBT)",2
+Calculate the average output DC voltage of a single-phase full-wave controlled rectifier at firing angle 45 degrees.,EEE,Power Electronics,Controlled Rectifiers & Phase Control,3
+"Compare Buck, Boost, and Buck-Boost DC-DC choppers with respect to voltage conversion ratio and inductor ripple.",EEE,Power Electronics,"DC-DC Converters (Buck, Boost, Buck-Boost)",4
+Design a Sinusoidal Pulse Width Modulation (SPWM) single-phase H-bridge voltage source inverter.,EEE,Power Electronics,PWM Techniques,6
+Define latching current and holding current in a thyristor.,EEE,Power Electronics,"Power Semiconductor Devices (SCR, MOSFET, IGBT)",1
+Derive the air-standard thermal efficiency expression for an ideal Otto cycle in terms of compression ratio.,MECH,Thermodynamics & Heat Transfer,"Carnot, Otto, Diesel, Rankine Cycles",4
+Explain the working of a Rankine vapor power cycle with reheat and regeneration using T-s and h-s diagrams.,MECH,Thermodynamics & Heat Transfer,"Carnot, Otto, Diesel, Rankine Cycles",2
+Compare the Rankine and Brayton thermodynamic cycles in terms of thermal efficiency and work ratio.,MECH,Thermodynamics & Heat Transfer,Vapor & Gas Power Cycles,4
+Derive the expression for Logarithmic Mean Temperature Difference (LMTD) for a counter-flow heat exchanger.,MECH,Thermodynamics & Heat Transfer,LMTD & NTU Method,4
+Calculate the rate of heat conduction through a composite wall consisting of three different materials in series.,MECH,Thermodynamics & Heat Transfer,Heat Transfer Conduction & Convection,3
+State the Kelvin-Planck and Clausius statements of the second law of thermodynamics.,MECH,Thermodynamics & Heat Transfer,Laws of Thermodynamics,1
+Design a counter-flow shell-and-tube heat exchanger using the NTU effectiveness method.,MECH,Thermodynamics & Heat Transfer,LMTD & NTU Method,6
+Derive Bernoulli's equation from Euler's equation of motion along a streamline and state the assumptions.,MECH,Fluid Mechanics & Machinery,Fluid Dynamics & Euler/Bernoulli Equations,4
+Explain the construction and principle of operation of a Pelton wheel impulse hydraulic turbine with velocity triangles.,MECH,Fluid Mechanics & Machinery,Pelton Wheel & Francis Turbine,2
+Calculate the major head loss in a pipe of diameter 200 mm and length 500 m using the Darcy-Weisbach equation.,MECH,Fluid Mechanics & Machinery,Flow in Pipes & Darcy-Weisbach Equation,3
+Explain the phenomenon of cavitation in centrifugal pumps and how Net Positive Suction Head (NPSH) prevents it.,MECH,Fluid Mechanics & Machinery,Centrifugal Pumps & Cavitation,2
+Compare laminar and turbulent pipe flows using Reynolds number and velocity profile.,MECH,Fluid Mechanics & Machinery,Flow in Pipes & Darcy-Weisbach Equation,4
+Draw the Shear Force Diagram (SFD) and Bending Moment Diagram (BMD) for a simply supported beam carrying a uniformly distributed load (UDL).,MECH,Strength of Materials,Shear Force & Bending Moment Diagrams,3
+Derive the flexural formula for pure bending M/I = sigma/y = E/R and state its underlying assumptions.,MECH,Strength of Materials,Flexural Formula,4
+"Construct Mohr's circle for a 2D state of stress with sigma_x = 80 MPa, sigma_y = 40 MPa, and tau_xy = 30 MPa, and find principal stresses.",MECH,Strength of Materials,Principal Stresses & Mohr's Circle,3
+Derive Euler's critical buckling load formula for a long column with both ends hinged.,MECH,Strength of Materials,Columns & Struts (Euler's Buckling Load),4
+State Hooke's law and define Poisson's ratio and Young's modulus of elasticity.,MECH,Strength of Materials,Hooke's Law & Elastic Moduli,1
+Calculate the degrees of freedom of a planar four-bar linkage using Grubler's criterion.,MECH,Theory of Machines & Kinematics,Mechanisms & Degrees of Freedom,3
+Explain the phenomenon of interference in involute spur gears and methods to prevent it.,MECH,Theory of Machines & Kinematics,Gears & Gear Trains,2
+"Compare Watt, Porter, and Hartnell mechanical governors in terms of sensitiveness and stability.",MECH,Theory of Machines & Kinematics,Flywheels & Governors,4
+Design a cam profile to impart simple harmonic motion (SHM) to a roller follower.,MECH,Theory of Machines & Kinematics,Cams & Followers,6
+Calculate the natural frequency and logarithmic decrement of a damped free single-degree-of-freedom vibration system.,MECH,Theory of Machines & Kinematics,Vibrations (Free & Forced),3
+"Draw and explain the Iron-Carbon equilibrium phase diagram showing austenite, pearlite, and cementite regions.",MECH,Manufacturing & Material Science,Crystal Structures & Phase Diagrams (Iron-Carbon Diagram),2
+Calculate tool life using Taylor's tool life equation V T^n = C when cutting speed is doubled.,MECH,Manufacturing & Material Science,"Machining & Machine Tools (Lathe, Milling)",3
+"Compare TIG, MIG, and submerged arc welding processes for joining stainless steel plates.",MECH,Manufacturing & Material Science,Welding & Joining Processes,4
+"Explain annealing, normalizing, and quenching heat treatment processes for steel.",MECH,Manufacturing & Material Science,Heat Treatment of Steels,2
+Evaluate sand casting riser placement using Chvorinov's solidification rule to eliminate shrinkage porosity.,MECH,Manufacturing & Material Science,Casting & Solidification,5
+Analyze the given continuous beam using the moment distribution method and calculate the support moments.,CIVIL,Structural Analysis & Design,Moment Distribution Method,4
+Design a singly reinforced concrete rectangular beam for a span of 5m carrying a dead load of 15 kN/m and live load of 20 kN/m using limit state method.,CIVIL,Structural Analysis & Design,Limit State Design of Beams & Slabs,6
+Calculate the static and kinematic indeterminacy for the given rigid plane frame.,CIVIL,Structural Analysis & Design,Determinate & Indeterminate Structures,3
+Design a bolted lap joint to connect two plates of thickness 12 mm carrying an axial tensile force of 150 kN.,CIVIL,Structural Analysis & Design,Bolted & Welded Connections,6
+Compare working stress method and limit state design method in IS 456 reinforced concrete design.,CIVIL,Structural Analysis & Design,Design of Reinforced Concrete (RCC),4
+Explain Terzaghi's 1D consolidation theory and derive the differential equation for pore water pressure dissipation.,CIVIL,Geotechnical Engineering & Soil Mechanics,Terzaghi's 1D Consolidation,4
+Calculate the ultimate bearing capacity of a shallow strip footing resting on a c-phi soil using Terzaghi's bearing capacity equation.,CIVIL,Geotechnical Engineering & Soil Mechanics,Terzaghi's Bearing Capacity Equation,3
+Describe the constant head and falling head permeability tests for measuring soil hydraulic conductivity.,CIVIL,Geotechnical Engineering & Soil Mechanics,"Permeability, Effective Stress & Compaction",2
+Compare Rankine's and Coulomb's active earth pressure theories for retaining walls.,CIVIL,Geotechnical Engineering & Soil Mechanics,"Earth Pressure Theories (Rankine, Coulomb)",4
+"Define Atterberg liquid limit, plastic limit, and plasticity index of cohesive soils.",CIVIL,Geotechnical Engineering & Soil Mechanics,Soil Classification & Index Properties,1
+Calculate the reduced levels (RL) of given stations using the Height of Instrument (HI) and Rise and Fall methods from level book readings.,CIVIL,Surveying & Geomatics,Basic Surveying & Levelling,3
+Explain how local attraction is detected and corrected in prismatic compass surveying.,CIVIL,Surveying & Geomatics,Compass Surveying & Local Attraction,2
+Describe the method of setting out a simple circular curve by Rankine's deflection angle method using a theodolite.,CIVIL,Surveying & Geomatics,Curves & Modern Surveying (Rankine's Method),2
+Compare tacheometry stadia surveying with modern Total Station surveying in rough terrain.,CIVIL,Surveying & Geomatics,Tacheometry & Total Station,4
+Discuss the activated sludge process in wastewater sewage treatment and define BOD and COD.,CIVIL,Environmental & Water Resources Engineering,Sewage Treatment & Activated Sludge Process,2
+"Design a rapid sand filter unit for a municipal water treatment plant serving a population of 50,000.",CIVIL,Environmental & Water Resources Engineering,Water Treatment Processes,6
+Calculate normal depth and hydraulic jump conjugate depths in a rectangular open channel using Manning's equation.,CIVIL,Environmental & Water Resources Engineering,Open Channel Flow & Manning's Equation,3
+Compare Kennedy's silt theory and Lacey's regime theory for designing unlined irrigation canals.,CIVIL,Environmental & Water Resources Engineering,Irrigation Engineering & Canals,4
+Calculate the stopping sight distance (SSD) and superelevation on a horizontal highway curve for a design speed of 80 km/h.,CIVIL,Transportation Engineering,Sight Distances & Superelevation,3
+Design a four-phase traffic signal cycle using Webster's optimal cycle length method.,CIVIL,Transportation Engineering,Traffic Engineering & Signal Design,6
+Compare flexible bituminous pavements and rigid concrete pavements in terms of load transfer and lifecycle cost.,CIVIL,Transportation Engineering,Pavement Design (Flexible & Rigid),4
+"Define camber, ruling gradient, and California Bearing Ratio (CBR) in highway engineering.",CIVIL,Transportation Engineering,Geometric Design of Highways,1
+"Find the eigenvalues and corresponding eigenvectors for the matrix A = [[2, 1], [1, 2]] and verify the Cayley-Hamilton theorem.",FIRST_YEAR,Engineering Mathematics,Eigenvalues & Eigenvectors,3
+Find the Laplace transform of f(t) = e^(-2t) sin(3t) + t^2 cos(t) using shifting theorems.,FIRST_YEAR,Engineering Mathematics,Transforms (Laplace & Fourier),3
+Solve the second-order linear differential equation y'' - 4y' + 4y = e^(2x) using the method of variation of parameters.,FIRST_YEAR,Engineering Mathematics,Differential Equations (First & Higher Order),3
+Evaluate the line integral around a closed curve using Green's theorem in a plane.,FIRST_YEAR,Engineering Mathematics,"Vector Calculus (Green, Gauss, Stokes)",3
+Apply Newton-Raphson numerical method to find a real root of x^3 - 2x - 5 = 0 correct to four decimal places.,FIRST_YEAR,Engineering Mathematics,Numerical Methods,3
+State Gauss Divergence theorem and Stokes theorem in vector calculus.,FIRST_YEAR,Engineering Mathematics,"Vector Calculus (Green, Gauss, Stokes)",1
+"Explain the principle, construction, and working of a semiconductor Laser with an energy band diagram.",FIRST_YEAR,Engineering Physics,Lasers & Fiber Optics,2
+Derive the one-dimensional time-independent Schrodinger wave equation for a quantum particle in an infinite potential box.,FIRST_YEAR,Engineering Physics,Schrodinger Equation,4
+Explain the Meissner effect in superconductors and distinguish between Type-I and Type-II superconductors.,FIRST_YEAR,Engineering Physics,Meissner Effect,4
+Calculate the numerical aperture and acceptance angle of a step-index optical fiber given core and cladding refractive indices.,FIRST_YEAR,Engineering Physics,Lasers & Fiber Optics,3
+Define population inversion and stimulated emission in Ruby and He-Ne lasers.,FIRST_YEAR,Engineering Physics,Lasers & Fiber Optics,1
+"Explain the EDTA titration method for determining total, temporary, and permanent hardness of water.",FIRST_YEAR,Engineering Chemistry,Water Technology & Hardness,2
+Derive the Nernst equation for single electrode potential and apply it to calculate cell EMF.,FIRST_YEAR,Engineering Chemistry,Electrochemistry & Batteries,4
+Compare galvanic corrosion and concentration cell corrosion and evaluate sacrificial anode cathodic protection.,FIRST_YEAR,Engineering Chemistry,Corrosion & Protection,5
+Explain the working of a lithium-ion battery and hydrogen-oxygen fuel cell during charging and discharging.,FIRST_YEAR,Engineering Chemistry,Electrochemistry & Batteries,2
+Calculate the higher and lower calorific value of a coal sample using Dulong's formula.,FIRST_YEAR,Engineering Chemistry,Fuels & Combustion,3
+What is Ohm's law? State its formula and limitations.,FIRST_YEAR,Basic Electrical & Electronics,DC & AC Fundamentals,1
+Explain the V-I characteristics of a p-n junction diode under forward and reverse bias conditions.,FIRST_YEAR,Basic Electrical & Electronics,Diode & Transistor Fundamentals,2
+"Calculate the RMS value, average value, and form factor of a sinusoidal alternating current waveform.",FIRST_YEAR,Basic Electrical & Electronics,DC & AC Fundamentals,3
+"Compare half-wave, full-wave center-tapped, and bridge rectifiers with respect to ripple factor and efficiency.",FIRST_YEAR,Basic Electrical & Electronics,Diode & Transistor Fundamentals,4
+Explain the relationship between line voltage and phase voltage in balanced three-phase star and delta connections.,FIRST_YEAR,Basic Electrical & Electronics,Single Phase & Three Phase Circuits,2
