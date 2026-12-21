@@ -53,10 +53,20 @@ def main():
     else:
         eng_df = pd.DataFrame()
 
-    print(f"  CogBench Train:      {len(train_df):,} rows")
+    print(f"  CogBench Train (raw):{len(train_df):,} rows")
     print(f"  CogBench Validation: {len(val_df):,} rows")
     print(f"  CogBench Test:       {len(test_df):,} rows")
     print(f"  Human Annotated:     {len(human_df):,} rows")
+
+    # Remove overlapping human_annotated rows from train_df to prevent benchmark leakage
+    human_ids = set(human_df["question_id"])
+    human_texts = set(human_df["question_text"].astype(str).str.strip())
+    before_count = len(train_df)
+    train_df = train_df[
+        (~train_df["question_id"].isin(human_ids)) &
+        (~train_df["question_text"].astype(str).str.strip().isin(human_texts))
+    ].reset_index(drop=True)
+    print(f"  Leakage Fix Applied: removed {before_count - len(train_df):,} human_annotated rows from train_df -> {len(train_df):,} rows remaining.")
 
     # Combine training sets with quality-aware sample weights
     train_texts = list(train_df["question_text"])
@@ -80,9 +90,46 @@ def main():
         train_labels.extend(list(eng_df["bloom_level"]))
         train_weights.extend([4.0] * len(eng_df)) # Premium weight for engineering syllabus questions
 
+    # Incorporate verified/submitted user feedback corrections if present
+    fb_path = os.path.join(DATASET_DIR, "user_feedback_corrections.csv")
+    if os.path.exists(fb_path):
+        fb_df = pd.read_csv(fb_path)
+        if not fb_df.empty:
+            train_texts.extend(list(fb_df["question_text"]))
+            train_labels.extend(list(fb_df["corrected_bloom_level"]))
+            train_weights.extend([4.5] * len(fb_df))
+            print(f"  User Feedback Corrections: {len(fb_df):,} corrections merged into Bloom training.")
+
+            # Also merge valid Branch/Subject corrections into engineering_questions_dataset.csv
+            if has_eng and "corrected_branch" in fb_df.columns and "corrected_subject" in fb_df.columns:
+                existing_eng_q = set(eng_df["question_text"].astype(str).str.strip())
+                new_eng_rows = []
+                for _, frow in fb_df.iterrows():
+                    qt = str(frow["question_text"]).strip()
+                    br = str(frow.get("corrected_branch", "")).strip()
+                    su = str(frow.get("corrected_subject", "")).strip()
+                    if br and su and br != "nan" and su != "nan" and br != "NON_ENGINEERING" and qt not in existing_eng_q:
+                        new_eng_rows.append({
+                            "question_text": qt,
+                            "branch": br,
+                            "subject": su,
+                            "topic": "General",
+                            "bloom_level": int(frow["corrected_bloom_level"]),
+                        })
+                        existing_eng_q.add(qt)
+                if new_eng_rows:
+                    eng_df = pd.concat([eng_df, pd.DataFrame(new_eng_rows)], ignore_index=True)
+                    eng_df.to_csv(eng_path, index=False)
+                    print(f"  Merged {len(new_eng_rows)} branch/subject corrections into {eng_path} (total: {len(eng_df)}).")
+
     X_train = np.array(train_texts)
     y_train = np.array(train_labels, dtype=int)
     sample_weights_train = np.array(train_weights, dtype=float)
+
+    # Address minority class imbalance for Bloom Level 6 (Create, ~2.4% of train)
+    create_mask = (y_train == 6)
+    sample_weights_train[create_mask] *= 1.35
+    print(f"  Applied 1.35x minority-class boost to {int(np.sum(create_mask)):,} Level 6 (Create) training samples.")
 
     X_val = val_df["question_text"].values
     y_val = val_df["bloom_level"].values

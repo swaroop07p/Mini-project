@@ -1,14 +1,14 @@
 {
-  "threshold_available": 0.6310791494100078,
-  "threshold_caution": 0.4669704051416976,
+  "threshold_available": 0.6166440908132881,
+  "threshold_caution": 0.461042516846878,
   "min_question_length": 5,
   "max_question_length": 5000,
   "validation_coverage": {
     "available_pct": 64.98482549317147,
     "caution_pct": 22.98937784522003,
     "manual_review_pct": 12.025796661608497,
-    "available_accuracy": 84.47168709865733,
-    "caution_accuracy": 60.396039603960396,
-    "review_accuracy": 41.95583596214511
+    "available_accuracy": 85.63922942206655,
+    "caution_accuracy": 59.57095709570957,
+    "review_accuracy": 45.110410094637224
   }
 }

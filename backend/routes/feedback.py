@@ -31,12 +31,43 @@ def submit_feedback(
         "original_bloom_name": orig_name,
         "corrected_bloom_level": request.corrected_bloom_level,
         "corrected_bloom_name": corr_name,
+        "corrected_branch": request.corrected_branch.strip() if request.corrected_branch else None,
+        "corrected_subject": request.corrected_subject.strip() if request.corrected_subject else None,
         "reason": request.reason.strip() if request.reason else None,
         "status": "pending"
     }
 
     fid = db_manager.in_memory.insert_feedback(doc)
     doc["id"] = fid
+
+    # Also persist correction to Dataset/user_feedback_corrections.csv for future retraining
+    try:
+        import csv
+        import os
+        fb_csv = os.path.join("Dataset", "user_feedback_corrections.csv")
+        file_exists = os.path.exists(fb_csv)
+        with open(fb_csv, "a", newline="", encoding="utf-8") as f:
+            writer = csv.writer(f)
+            if not file_exists:
+                writer.writerow([
+                    "question_text",
+                    "original_bloom_level",
+                    "corrected_bloom_level",
+                    "corrected_branch",
+                    "corrected_subject",
+                    "reason",
+                ])
+            writer.writerow([
+                doc["question_text"],
+                doc["original_bloom_level"],
+                doc["corrected_bloom_level"],
+                doc["corrected_branch"] or "",
+                doc["corrected_subject"] or "",
+                doc["reason"] or "",
+            ])
+    except Exception:
+        pass
+
     return FeedbackItem(**doc)
 
 @router.get("", response_model=List[FeedbackItem])

@@ -186,6 +186,11 @@ async def upload_pdf_exam_paper(
 
     content = await file.read()
     question_rows, _ = document_service.extract_pdf_questions(content, file.filename)
+    if not question_rows:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Could not segment any valid questions from this PDF. Try 'Extract for Review' to inspect the raw text."
+        )
     batch_res = analysis_service.analyze_batch(
         question_rows=question_rows,
         user_id=current_user["user_id"],

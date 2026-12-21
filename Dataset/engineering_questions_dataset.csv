@@ -185,3 +185,120 @@ Explain the V-I characteristics of a p-n junction diode under forward and revers
 "Calculate the RMS value, average value, and form factor of a sinusoidal alternating current waveform.",FIRST_YEAR,Basic Electrical & Electronics,DC & AC Fundamentals,3
 "Compare half-wave, full-wave center-tapped, and bridge rectifiers with respect to ripple factor and efficiency.",FIRST_YEAR,Basic Electrical & Electronics,Diode & Transistor Fundamentals,4
 Explain the relationship between line voltage and phase voltage in balanced three-phase star and delta connections.,FIRST_YEAR,Basic Electrical & Electronics,Single Phase & Three Phase Circuits,2
+Compare the time complexity of inserting an element at the beginning of a singly linked list versus a dynamic array.,CSE,Data Structures & Algorithms,Arrays & Linked Lists,4
+Design a two-stack queue algorithm and evaluate its amortized time complexity per enqueue and dequeue operation.,CSE,Data Structures & Algorithms,Stacks & Queues,6
+Apply Breadth-First Search (BFS) to find the shortest unweighted path between two vertices in a social network graph.,CSE,Data Structures & Algorithms,Graph Algorithms,3
+Analyze why MergeSort is preferred over QuickSort for sorting large external linked lists.,CSE,Data Structures & Algorithms,Sorting & Searching,4
+Formulate a greedy activity selection algorithm to maximize the number of non-overlapping meetings in a single room.,CSE,Data Structures & Algorithms,Greedy Algorithms,6
+Apply the Master Theorem to solve the recurrence relation T(n) = 4T(n/2) + n^2.,CSE,Data Structures & Algorithms,Divide & Conquer,3
+Design a backtracking algorithm to solve the N-Queens problem for an 8x8 chessboard.,CSE,Data Structures & Algorithms,Backtracking & Recursion,6
+Translate a multi-table SQL join query into an equivalent relational algebra expression using selection and projection.,CSE,Database Management Systems,Relational Model & Algebra,3
+Evaluate the trade-offs between Two-Phase Locking (2PL) and Timestamp Ordering for high-concurrency OLTP workloads.,CSE,Database Management Systems,Transaction & Concurrency,5
+Explain how B+ tree indexing reduces disk I/O compared to a sequential heap file during range queries.,CSE,Database Management Systems,Storage & Indexing,2
+Design a sharding and replication strategy for a globally distributed NoSQL document store.,CSE,Database Management Systems,NoSQL & Distributed Databases,6
+Analyze how join-order selection and selectivity estimation affect the cost of a relational query execution plan.,CSE,Database Management Systems,Query Optimization,4
+Calculate the average waiting time and turnaround time for a set of processes under Shortest Remaining Time First scheduling.,CSE,Operating Systems,Process Management & Scheduling,3
+Compare user-level threads and kernel-level threads in terms of context-switch overhead and multicore parallelism.,CSE,Operating Systems,Threads & Multithreading,4
+Design a deadlock-free solution to the Dining Philosophers problem using counting semaphores.,CSE,Operating Systems,Semaphores & Mutex,6
+Explain how a Translation Lookaside Buffer (TLB) accelerates virtual-to-physical address translation in paged memory.,CSE,Operating Systems,Memory Management & Paging,2
+Evaluate SCAN versus C-SCAN disk scheduling algorithms under heavy random I/O request loads.,CSE,Operating Systems,Disk Scheduling,5
+Compute the CRC remainder for a given bit frame using a standard generator polynomial.,CSE,Computer Networks,Physical & Data Link Layer,3
+Compare Distance Vector and Link State routing protocols with respect to convergence speed and count-to-infinity.,CSE,Computer Networks,Network Layer & Routing,4
+Design an end-to-end TLS handshake and session key exchange workflow for a banking web application.,CSE,Computer Networks,Network Security & Cryptography,6
+Explain the difference between register-indirect and indexed addressing modes with assembly examples.,CSE,Computer Organization & Architecture,Instruction Set & Addressing,2
+Apply Booth's multiplication algorithm to multiply two signed 4-bit two's-complement integers.,CSE,Computer Organization & Architecture,Computer Arithmetic & ALU,3
+Compare hardwired control units and microprogrammed control units in terms of speed and flexibility.,CSE,Computer Organization & Architecture,Microprogramming,4
+Construct a regular expression for all binary strings that do not contain two consecutive zeros.,CSE,Theory of Computation & Automata,Regular Expressions,6
+Design a Pushdown Automaton (PDA) that accepts the context-free language L = {a^n b^n | n >= 1}.,CSE,Theory of Computation & Automata,Context-Free Grammars (CFG) & Pushdown Automata,6
+Define a Turing Machine and explain why the Halting Problem is undecidable.,CSE,Theory of Computation & Automata,Turing Machines & Computability,1
+Evaluate the usefulness of cyclomatic complexity as a metric for deciding unit test coverage.,CSE,Software Engineering,Software Quality & Metrics,5
+Propose a regression testing and refactoring plan for a legacy monolithic module undergoing continuous maintenance.,CSE,Software Engineering,Software Maintenance,6
+Design a convolutional neural network (CNN) pipeline with data augmentation for classifying medical X-ray images.,CSE,Artificial Intelligence & Machine Learning,NLP & Computer Vision,6
+Design a 4-to-1 multiplexer using only 2-input NAND gates and verify its truth table.,ECE,Digital Electronics & Logic Design,Combinational Logic Circuits,6
+Convert a JK flip-flop into a D flip-flop using minimal external logic gates.,ECE,Digital Electronics & Logic Design,Sequential Logic Circuits,3
+Design a Mealy finite state machine that detects the overlapping serial bit sequence '1011'.,ECE,Digital Electronics & Logic Design,Finite State Machines,6
+"Determine whether a given discrete-time system y[n] = x[2n] is linear, time-invariant, and causal.",ECE,Digital Signal Processing,Discrete-Time Signals & Systems,4
+Compare Butterworth and Chebyshev Type-I low-pass filters in terms of passband ripple and transition roll-off.,ECE,Digital Signal Processing,Butterworth & Chebyshev Filters,4
+Explain how polyphase decomposition reduces computational complexity in decimation and interpolation filters.,ECE,Digital Signal Processing,Multirate DSP,2
+List the special function registers (SFRs) and timer modes available in the 8051 microcontroller.,ECE,Microprocessors & Microcontrollers,8051 Microcontroller,1
+Write an Embedded C interrupt service routine (ISR) to toggle an LED every 500 ms using a hardware timer.,ECE,Microprocessors & Microcontrollers,Embedded C Programming,3
+"Analyze how negative voltage-series feedback affects input impedance, output impedance, and bandwidth of an amplifier.",ECE,Analog Circuits & Linear ICs,Frequency Response & Feedback,4
+Design an inverting summing amplifier using an op-amp to produce Vout = -(2V1 + 3V2 + V3).,ECE,Analog Circuits & Linear ICs,Op-Amp Applications,6
+Design a second-order Sallen-Key active low-pass filter with a cutoff frequency of 1 kHz.,ECE,Analog Circuits & Linear ICs,Active Filters & Voltage Regulators,6
+Evaluate the radiation pattern and directivity advantages of a Yagi-Uda antenna over a half-wave dipole.,ECE,Communication Systems,Antenna & Wave Propagation,5
+Explain channel-length modulation and body effect in a short-channel n-MOSFET.,ECE,VLSI Design,MOSFET Physics & Characteristics,2
+Apply the Maximum Power Transfer Theorem to find the load resistance RL that absorbs maximum power from a DC network.,EEE,Electric Circuit Analysis,Maximum Power Transfer Theorem,3
+"Calculate the resonant frequency, quality factor (Q), and bandwidth of a series RLC circuit.",EEE,Electric Circuit Analysis,AC Circuits & Resonance,3
+Use Laplace transforms to determine the zero-state current response of an RL circuit to a unit step input.,EEE,Electric Circuit Analysis,Laplace Transforms in Circuits,3
+Analyze the torque-slip characteristic of a three-phase induction motor from starting to synchronous speed.,EEE,Electrical Machines,Three-Phase Induction Motors,4
+Explain how armature reaction affects terminal voltage in a synchronous generator under lagging power factor loads.,EEE,Electrical Machines,Synchronous Generators & Motors,2
+Compare stepper motors and brushless DC (BLDC) motors for precision robotics positioning.,EEE,Electrical Machines,Special Electrical Machines,4
+"Evaluate the economic and environmental trade-offs between hydro, thermal, and solar PV base-load generation.",EEE,Power Systems,Generation & Transmission,5
+Derive the inductance per phase of a symmetrically spaced three-phase overhead transmission line.,EEE,Power Systems,Transmission Line Parameters,3
+Apply the Equal Area Criterion to assess the transient stability of a single-machine infinite-bus system after a fault.,EEE,Power Systems,Power System Stability,4
+Reduce a multi-loop feedback block diagram to a single closed-loop transfer function C(s)/R(s).,EEE,Control Systems,Transfer Function & Block Diagram,3
+Apply Mason's Gain Formula to find the overall transfer function of a given signal flow graph.,EEE,Control Systems,Signal Flow Graphs & Mason's Gain,3
+"Calculate the steady-state error of a Type-1 unity feedback system for unit step, ramp, and parabolic inputs.",EEE,Control Systems,Steady-State Error,3
+Use the Nyquist stability criterion to determine closed-loop stability from the open-loop polar plot.,EEE,Control Systems,Nyquist Stability Criterion,4
+Compare 180-degree and 120-degree conduction modes in a three-phase voltage source inverter (VSI).,EEE,Power Electronics,Inverters (Voltage Source & Current Source),4
+Explain phase-angle control in a single-phase AC voltage controller feeding an inductive load.,EEE,Power Electronics,AC Voltage Controllers,2
+Analyze exergy destruction during an irreversible throttling process in a steady-flow steam valve.,MECH,Thermodynamics & Heat Transfer,Entropy & Exergy,4
+Calculate the Coefficient of Performance (COP) of a vapor-compression refrigeration cycle operating between -10 C and 40 C.,MECH,Thermodynamics & Heat Transfer,Refrigeration & Air Conditioning,3
+Design a shell-and-tube counter-flow heat exchanger using the LMTD method for a given cooling duty.,MECH,Thermodynamics & Heat Transfer,Radiation & Heat Exchangers,6
+Determine the hydrostatic force and center of pressure on a submerged inclined rectangular gate.,MECH,Fluid Mechanics & Machinery,Fluid Statics & Buoyancy,3
+Verify whether a given two-dimensional velocity field satisfies the incompressible continuity equation.,MECH,Fluid Mechanics & Machinery,Fluid Kinematics & Continuity Equation,4
+Explain boundary layer separation and its effect on pressure drag over a circular cylinder.,MECH,Fluid Mechanics & Machinery,Boundary Layer Theory,2
+Apply Buckingham's Pi Theorem to derive dimensionless groups for pipe friction head loss.,MECH,Fluid Mechanics & Machinery,Dimensional Analysis,3
+"Compare Pelton, Francis, and Kaplan hydraulic turbines based on operating head and specific speed.",MECH,Fluid Mechanics & Machinery,Hydraulic Turbines & Pumps,4
+"Define Poisson's ratio and explain the relationship between Young's modulus, shear modulus, and bulk modulus.",MECH,Strength of Materials,Stress & Strain,1
+Calculate the maximum bending stress in a simply supported I-beam carrying a uniformly distributed load.,MECH,Strength of Materials,Bending & Torsional Stresses,3
+Use Macaulay's method to determine the maximum deflection of a simply supported beam with an eccentric point load.,MECH,Strength of Materials,Deflection of Beams,3
+Design a solid circular steel shaft to transmit 50 kW at 300 rpm without exceeding an allowable shear stress of 60 MPa.,MECH,Strength of Materials,Torsion of Circular Shafts,6
+Compare hoop stress and longitudinal stress distributions in thin-walled versus thick-walled pressure vessels.,MECH,Strength of Materials,Thin & Thick Cylinders,4
+Determine the degrees of freedom (mobility) of a planar four-bar linkage using Kutzbach's criterion.,MECH,Theory of Machines & Kinematics,Kinematic Analysis of Linkages,3
+Design a multi-plane balancing mass configuration for a high-speed rotating shaft to eliminate dynamic couples.,MECH,Theory of Machines & Kinematics,Balancing of Rotating & Reciprocating Masses,6
+Evaluate hot forging versus cold extrusion for producing high-strength automotive axle shafts.,MECH,Manufacturing & Material Science,"Metal Forming (Forging, Rolling, Extrusion)",5
+Apply the slope-deflection method to analyze a two-span continuous beam with a sinking intermediate support.,CIVIL,Structural Analysis & Design,Slope Deflection Method,3
+Formulate the global stiffness matrix for a two-member plane truss using the direct stiffness method.,CIVIL,Structural Analysis & Design,Matrix Methods (Stiffness & Flexibility),6
+Design a tension member using a steel angle section bolted to a gusset plate as per limit state design.,CIVIL,Structural Analysis & Design,Design of Steel Structures,6
+Construct a flow net beneath a concrete gravity dam and compute the seepage discharge per unit length.,CIVIL,Geotechnical Engineering & Soil Mechanics,Seepage Analysis & Flow Nets,3
+Calculate the primary consolidation settlement of a saturated clay layer under a new embankment load.,CIVIL,Geotechnical Engineering & Soil Mechanics,Consolidation & Settlement,3
+Compare consolidated-undrained (CU) and consolidated-drained (CD) triaxial shear tests for slope stability analysis.,CIVIL,Geotechnical Engineering & Soil Mechanics,"Shear Strength of Soil (Direct Shear, Triaxial)",4
+Design a square isolated footing on sandy soil using Terzaghi's bearing capacity equation with a factor of safety of 3.,CIVIL,Geotechnical Engineering & Soil Mechanics,Foundations & Bearing Capacity,6
+Apply Bowditch's rule to balance the closing error of a closed theodolite traverse.,CIVIL,Surveying & Geomatics,Theodolite Surveying & Traversing,3
+Evaluate how GIS spatial overlay analysis and drone photogrammetry improve urban flood-zone mapping.,CIVIL,Surveying & Geomatics,"Photogrammetry & Remote Sensing, GIS",5
+Apply the Rational Method to estimate peak storm runoff from a mixed urban-suburban catchment.,CIVIL,Environmental & Water Resources Engineering,Hydrology & Runoff Estimation,3
+Determine the eigenvalues and eigenvectors of a 3x3 symmetric matrix.,FIRST_YEAR,Engineering Mathematics,Linear Algebra & Matrices,3
+Apply the Cayley-Hamilton theorem to compute the inverse of a 3x3 invertible matrix.,FIRST_YEAR,Engineering Mathematics,Cayley-Hamilton Theorem,3
+Verify Euler's theorem for a homogeneous function of two variables using partial derivatives.,FIRST_YEAR,Engineering Mathematics,Calculus & Partial Differentiation,4
+Evaluate a double integral by changing the order of integration over a triangular region.,FIRST_YEAR,Engineering Mathematics,Multiple Integrals,3
+Apply Cauchy's Residue Theorem to evaluate a closed contour integral in the complex plane.,FIRST_YEAR,Engineering Mathematics,Complex Variables & Residue Theorem,3
+Compute the mean and variance of a Poisson distribution and apply it to model server arrival requests.,FIRST_YEAR,Engineering Mathematics,Probability & Statistics,3
+Solve the one-dimensional time-independent Schrodinger wave equation for a particle in an infinite potential well.,FIRST_YEAR,Engineering Physics,Quantum Mechanics & Wave Equations,3
+Compare Type-I and Type-II superconductors with respect to Meissner effect and critical magnetic field.,FIRST_YEAR,Engineering Physics,Solid State Physics & Superconductivity,4
+State Maxwell's four equations in differential form and explain the physical significance of displacement current.,FIRST_YEAR,Engineering Physics,Electromagnetism & Maxwell's Equations,2
+Design an ultrasonic pulse-echo non-destructive testing setup to detect internal flaws in a steel weld.,FIRST_YEAR,Engineering Physics,Ultrasonics & Acoustics,6
+Explain how quantum confinement alters the optical bandgap of semiconductor nanoparticles.,FIRST_YEAR,Engineering Physics,Nanotechnology,2
+Compare addition polymerization and condensation polymerization with industrial polymer examples.,FIRST_YEAR,Engineering Chemistry,Polymers & Composite Materials,4
+Analyze how Beer-Lambert's law is used in UV-Visible spectroscopy to determine unknown solution concentration.,FIRST_YEAR,Engineering Chemistry,"Spectroscopy (UV, IR, NMR)",4
+Calculate the efficiency and voltage regulation of a single-phase transformer from open-circuit and short-circuit tests.,FIRST_YEAR,Basic Electrical & Electronics,Transformers Basics,3
+Explain Eigen functions and Eigen Values and hence derive the eigen function of a particle inside infinite potential well of width ‘a’ using the method of normalization.,FIRST_YEAR,Engineering Physics,General,2
+Give the qualitative explanation of RF Squid with the help of a neat sketch.,FIRST_YEAR,Engineering Physics,General,2
+Elucidate the importance of size & scale and weight and strength in animations.,FIRST_YEAR,Engineering Physics,General,2
+Describe the calculation of Push time and stop time with examples.,FIRST_YEAR,Engineering Physics,General,3
+"Sketch and explain the motion graphs for linear, easy ease,easy ease in and easy ease out cases of animation.",FIRST_YEAR,Engineering Physics,General,2
+Calculate the ratio of population for a given pair of energy levels corresponding to emission of radiation 694.3 nm at a temperature of 300 K.,FIRST_YEAR,Engineering Physics,General,3
+Explain Orthogonality and Orthonormality with an example for each.,FIRST_YEAR,Engineering Physics,General,2
+Explain Single qubit gate and multiple qubit gate with an example for each.,FIRST_YEAR,Engineering Physics,General,2
+"Explain the Matrix representation of 0 and 1 States and apply identity operator I to | 0 and | 1 states,⟩ ⟩",FIRST_YEAR,Engineering Physics,General,2
+Mention the general pattern of monte Carlo method and hence determine the value of π.,FIRST_YEAR,Engineering Physics,General,3
+Discuss modeling the probability for proton decay.,FIRST_YEAR,Engineering Physics,General,2
+A slowing-in object in an animation has a first frame distance 0.5m and the first slow in frame 0.35m. Calculate the base distance and the number of frames in sequence.,FIRST_YEAR,Engineering Physics,General,3
+"Explain the three OOP principles of Java: encapsulation, inheritance, and polymorphism.",CSE,Object-Oriented Programming (Java),OOP Principles & Classes,2
+Explain data types and lexical issues used in Java programming language.,CSE,Object-Oriented Programming (Java),OOP Principles & Classes,2
+Write a Java program to implement single-level inheritance and method overriding.,CSE,Object-Oriented Programming (Java),Inheritance & Polymorphism,3
+Compare method overloading and method overriding in Java with suitable examples.,CSE,Object-Oriented Programming (Java),Inheritance & Polymorphism,4
+Explain how an interface is used to achieve multiple inheritance in Java.,CSE,Object-Oriented Programming (Java),Interfaces & Packages,2
+"Demonstrate exception handling in Java using try, catch, finally, and custom exceptions.",CSE,Object-Oriented Programming (Java),Exception Handling,3
+Design a multithreaded Java application using Runnable interface and synchronized blocks.,CSE,Object-Oriented Programming (Java),Multithreading & Synchronization,6
+Apply Java Collections (ArrayList and HashMap) with generics to store and search student records.,CSE,Object-Oriented Programming (Java),Collections & Generics,3

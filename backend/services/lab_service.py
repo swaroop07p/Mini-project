@@ -93,30 +93,60 @@ class LabService:
         )
 
     def _generate_paraphrases(self, text: str) -> List[str]:
-        """Generates meaning-preserving syntactic and prefix variations."""
-        variations = []
-        # Variation 1: Polite prompt phrasing
-        if not text.lower().startswith("please"):
-            variations.append(f"Please {text[0].lower() + text[1:]}")
-        # Variation 2: Student directive phrasing
-        variations.append(f"Answer the following: {text}")
-        # Variation 3: In the context of...
-        variations.append(f"With respect to core principles, {text[0].lower() + text[1:]}")
-        # Variation 4: Question / Imperative restructuring
-        if text.lower().startswith("explain "):
-            variations.append("Describe in detail " + text[8:])
-        elif text.lower().startswith("what is "):
-            variations.append("Define " + text[8:])
-        elif text.lower().startswith("calculate "):
-            variations.append("Determine the numerical value of " + text[10:])
-        elif text.lower().startswith("design "):
-            variations.append("Develop and formulate a design for " + text[7:])
-        elif text.lower().startswith("compare "):
-            variations.append("Examine the differences and contrast " + text[8:])
-        else:
-            variations.append(f"Carefully {text[0].lower() + text[1:]}")
+        """Generates meaning-preserving syntactic, voice, and lexical variations."""
+        if not text:
+            return []
 
-        return variations[:4]
+        lower = text.lower()
+        body = text[0].lower() + text[1:] if len(text) > 1 else text.lower()
+        variations = []
+
+        # 1. Polite / instructional framing
+        if not lower.startswith("please"):
+            variations.append(f"Please {body}")
+        else:
+            variations.append(text[7:].strip().capitalize())
+
+        # 2. Exam directive framing
+        variations.append(f"Answer the following question: {text}")
+
+        # 3. Contextual framing
+        variations.append(f"With respect to core engineering principles, {body}")
+
+        # 4. Verb-synonym / syntactic restructuring
+        verb_rewrites = [
+            ("explain ", "Elaborate on "),
+            ("what is ", "State the meaning and significance of "),
+            ("calculate ", "Compute the numerical value of "),
+            ("determine ", "Find and justify "),
+            ("design ", "Formulate and architect a design for "),
+            ("compare ", "Examine the key differences and contrast "),
+            ("evaluate ", "Critically assess "),
+            ("analyze ", "Break down and examine "),
+            ("define ", "State the formal definition of "),
+        ]
+        rewritten = None
+        for prefix, replacement in verb_rewrites:
+            if lower.startswith(prefix):
+                rewritten = replacement + text[len(prefix):]
+                break
+        variations.append(rewritten or f"Carefully address the following: {body}")
+
+        # 5. Interrogative / student-prompt framing
+        stripped = text.rstrip("?. ")
+        if not lower.startswith(("how ", "why ", "what ", "which ", "can you ")):
+            variations.append(f"How would you {stripped[0].lower() + stripped[1:]}?")
+        else:
+            variations.append(f"Provide a clear academic response to: {stripped}.")
+
+        # Deduplicate while preserving order
+        seen = set()
+        unique = []
+        for v in variations:
+            if v not in seen and v.strip() != text.strip():
+                seen.add(v)
+                unique.append(v)
+        return unique[:5]
 
     # 2. SIX-LEVEL QUESTION PROGRESSION (Section 13.3 A)
     def generate_progression(self, topic: str, subject: str, branch: str) -> SixLevelProgressionResponse:
@@ -175,19 +205,26 @@ class LabService:
         curr_lvl = orig_pred["predicted_bloom_level"]
         curr_name = orig_pred["predicted_bloom_name"]
 
-        # Pedagogical transformation prefix
+        # Pedagogical transformation templates
         target_prefixes = {
-            1: "Define the fundamental concepts of {topic} and list its properties.",
-            2: "Explain the underlying mechanism and working operation of {topic}.",
-            3: "Calculate the mathematical parameters and apply formulas to solve for {topic}.",
-            4: "Analyze the trade-offs, compare performance, and dissect the components of {topic}.",
-            5: "Evaluate whether {topic} is optimal for the given system and justify your recommendation with criteria.",
-            6: "Design a fault-tolerant and scalable architecture implementing {topic}."
+            1: "Define {topic} and list its key terms or fundamental properties.",
+            2: "Explain the working principles and underlying mechanism of {topic} in your own words.",
+            3: "Apply the principles of {topic} to calculate or solve a concrete engineering problem.",
+            4: "Analyze {topic} by breaking down its components and comparing its trade-offs.",
+            5: "Evaluate the effectiveness and limitations of {topic} under practical constraints, and justify your conclusion.",
+            6: "Design a complete, fault-tolerant solution or architecture that incorporates {topic}."
         }
 
-        # Extract core subject matter
+        # Extract core subject matter cleanly
         cleaned = clean_question_text(question_text)
-        core_topic = re.sub(r'^(define|explain|what\s+is|calculate|analyze|evaluate|design|compare)\s+', '', cleaned, flags=re.IGNORECASE).rstrip("?.")
+        lead_pattern = (
+            r'^(what\s+is\s+meant\s+by|write\s+a\s+short\s+note\s+on|briefly\s+explain|'
+            r'how\s+does|define|explain|what\s+is|what\s+are|calculate|compute|determine|'
+            r'analyze|analyse|evaluate|design|compare|contrast|describe|discuss|state|list|derive|prove)\s+'
+        )
+        core_topic = re.sub(lead_pattern, '', cleaned, flags=re.IGNORECASE).strip().rstrip("?. ")
+        if not core_topic:
+            core_topic = cleaned.rstrip("?. ")
 
         transformed_text = target_prefixes[target_bloom_level].format(topic=core_topic)
         mod_pred = self.engine.predict(transformed_text)
@@ -227,10 +264,20 @@ class LabService:
         """
         cleaned = clean_question_text(question_text)
         
-        # Split on coordinating conjunctions with action verbs or semicolons
-        split_pattern = re.compile(r';|\band\s+(?=(?:explain|describe|calculate|compute|analyze|evaluate|design|compare|find|determine|prove)\b)', re.IGNORECASE)
+        # Split on exam sub-parts ((a), (b), (i), (ii)), semicolons, sentence-ending '?',
+        # or conjunctions ('and', 'and also', 'as well as') followed by an action verb
+        action_verbs = (
+            r'explain|describe|calculate|compute|analyze|analyse|evaluate|design|compare|'
+            r'contrast|find|determine|prove|derive|list|state|discuss|justify|illustrate|'
+            r'differentiate|sketch|draw|verify|implement'
+        )
+        split_pattern = re.compile(
+            rf'\s*;\s*|\s*(?<=\?)\s+|\s+(?=\([a-z0-9]+\)\s+)|'
+            rf'\s+(?:and\s+also|as\s+well\s+as|and)\s+(?=(?:{action_verbs})\b)',
+            re.IGNORECASE
+        )
         raw_parts = split_pattern.split(cleaned)
-        parts = [p.strip() for p in raw_parts if len(p.strip()) > 5]
+        parts = [re.sub(r'^\([a-z0-9]+\)\s*', '', p).strip() for p in raw_parts if len(p.strip()) > 5]
 
         if len(parts) <= 1:
             # Single task

@@ -176,7 +176,7 @@ class QuestionIntelligenceEngine:
         pred_subject = str(self.subject_pipeline.classes_[subj_pred_idx])
         subj_conf = float(subj_probs[subj_pred_idx])
 
-        is_ood = bool(subj_conf < 0.15 and not eng_result["is_engineering"])
+        is_ood = bool(subj_conf < 0.20 and not eng_result["is_engineering"])
 
         general_subject_result = {
             "predicted_subject": pred_subject,

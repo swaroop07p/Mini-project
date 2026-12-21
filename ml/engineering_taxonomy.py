@@ -237,6 +237,33 @@ ENGINEERING_TAXONOMY = {
                     "Optimization & Gradient Descent": ["gradient descent", "sgd", "adam", "loss function", "convex", "learning rate"],
                     "NLP & Computer Vision": ["nlp", "tokenization", "tf-idf", "word2vec", "bert", "image classification", "object detection", "a*"]
                 }
+            },
+            "Object-Oriented Programming (Java)": {
+                "keywords": [
+                    "java", "oop", "object oriented", "class", "object", "inheritance",
+                    "polymorphism", "encapsulation", "abstraction", "interface", "abstract class",
+                    "overloading", "overriding", "constructor", "jvm", "bytecode", "jdk",
+                    "exception handling", "try catch", "finally", "throw", "throws",
+                    "multithreading", "thread", "runnable", "synchronized", "package",
+                    "collections", "arraylist", "hashmap", "generics", "lambda", "stream",
+                    "swing", "awt", "jdbc", "file handling", "serialization", "super", "this"
+                ],
+                "topics": [
+                    "OOP Principles & Classes",
+                    "Inheritance & Polymorphism",
+                    "Interfaces & Packages",
+                    "Exception Handling",
+                    "Multithreading & Synchronization",
+                    "Collections & Generics"
+                ],
+                "topic_keywords": {
+                    "OOP Principles & Classes": ["class", "object", "encapsulation", "abstraction", "constructor", "this", "static", "lexical", "data types", "java"],
+                    "Inheritance & Polymorphism": ["inheritance", "super", "extends", "polymorphism", "overloading", "overriding", "dynamic dispatch", "final"],
+                    "Interfaces & Packages": ["interface", "implements", "multiple inheritance", "abstract class", "package", "access specifier"],
+                    "Exception Handling": ["exception", "try", "catch", "finally", "throw", "throws", "checked", "unchecked", "custom exception"],
+                    "Multithreading & Synchronization": ["thread", "runnable", "multithreading", "synchronized", "deadlock", "wait", "notify", "lifecycle"],
+                    "Collections & Generics": ["arraylist", "linkedlist", "hashmap", "hashset", "generics", "iterator", "collections", "lambda"]
+                }
             }
         }
     },
