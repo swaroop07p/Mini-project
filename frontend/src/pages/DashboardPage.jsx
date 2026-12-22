@@ -5,7 +5,6 @@ import {
   ArrowRight,
   BarChart3,
   BookMarked,
-  FileSpreadsheet,
   FileText,
   FlaskConical,
   Search,
@@ -139,8 +138,8 @@ export default function DashboardPage() {
       {/* Quick Actions */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { to: '/batch-csv', title: 'Upload CSV Dataset', desc: 'Map columns & batch analyze', icon: FileSpreadsheet },
-          { to: '/pdf-paper', title: 'Upload PDF Paper', desc: 'Extract, review & analyze marks', icon: FileText },
+          { to: '/analyze', title: 'Single Question', desc: 'Analyze text & explainability', icon: Search },
+          { to: '/paper-analyzer', title: 'Upload CSV / PDF Paper', desc: 'Drag & drop batch or exam paper', icon: FileText },
           { to: '/lab', title: 'Cognitive Lab', desc: 'Robustness, Upgrader & Blueprint', icon: FlaskConical },
           { to: '/question-bank', title: 'Question Bank', desc: 'Manage curated course items', icon: BookMarked },
         ].map((item) => (

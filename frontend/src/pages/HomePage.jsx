@@ -12,6 +12,7 @@ import {
   GraduationCap,
   Lock,
   Moon,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
+import { useWorkspaceState } from '../contexts/WorkspaceStateContext';
 import { publicApi, getErrorMessage } from '../services/api';
 import { BLOOM_LEVELS, SAMPLE_QUESTIONS } from '../utils/bloom';
 import PredictionResultCard from '../components/PredictionResultCard';
@@ -26,14 +28,13 @@ import PredictionResultCard from '../components/PredictionResultCard';
 export default function HomePage() {
   const { isAuthenticated, user, capabilities } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { guestState, setGuestState, resetGuestState } = useWorkspaceState();
+  const { questionText, branch, subject, marks, result } = guestState;
 
-  const [questionText, setQuestionText] = useState('');
-  const [branch, setBranch] = useState('');
-  const [subject, setSubject] = useState('');
-  const [marks, setMarks] = useState('');
   const [analyzing, setAnalyzing] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState(null);
+
+  const patchGuest = (updates) => setGuestState((prev) => ({ ...prev, ...updates }));
 
   const taxonomy = capabilities?.engineering_taxonomy || {};
   const availableSubjects =
@@ -57,7 +58,7 @@ export default function HomePage() {
         save_to_history: false,
       };
       const data = await publicApi.analyzeGuest(payload);
-      setResult(data);
+      patchGuest({ result: data });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -66,9 +67,16 @@ export default function HomePage() {
   };
 
   const applySample = (sample) => {
-    setQuestionText(sample.text);
-    setBranch(sample.branch || '');
-    setSubject('');
+    patchGuest({
+      questionText: sample.text,
+      branch: sample.branch || '',
+      subject: '',
+    });
+    setError('');
+  };
+
+  const handleClearGuest = () => {
+    resetGuestState();
     setError('');
   };
 
@@ -193,7 +201,7 @@ export default function HomePage() {
                     id="guest-question"
                     rows={3}
                     value={questionText}
-                    onChange={(e) => setQuestionText(e.target.value)}
+                    onChange={(e) => patchGuest({ questionText: e.target.value })}
                     placeholder="Enter an exam or assignment question (e.g., 'Design a 4-bit synchronous binary counter using JK flip-flops...')"
                     className="input-field resize-y text-sm sm:text-base"
                     maxLength={5000}
@@ -209,10 +217,7 @@ export default function HomePage() {
                     <select
                       id="guest-branch"
                       value={branch}
-                      onChange={(e) => {
-                        setBranch(e.target.value);
-                        setSubject('');
-                      }}
+                      onChange={(e) => patchGuest({ branch: e.target.value, subject: '' })}
                       className="input-field"
                     >
                       <option value="">Auto-Detect Branch</option>
@@ -231,7 +236,7 @@ export default function HomePage() {
                     <select
                       id="guest-subject"
                       value={subject}
-                      onChange={(e) => setSubject(e.target.value)}
+                      onChange={(e) => patchGuest({ subject: e.target.value })}
                       className="input-field"
                       disabled={!branch}
                     >
@@ -254,7 +259,7 @@ export default function HomePage() {
                       min="0.5"
                       step="0.5"
                       value={marks}
-                      onChange={(e) => setMarks(e.target.value)}
+                      onChange={(e) => patchGuest({ marks: e.target.value })}
                       placeholder="e.g., 10"
                       className="input-field"
                     />
@@ -272,10 +277,22 @@ export default function HomePage() {
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Subject selector serves as context metadata and never alters the text-based Bloom classification model.
                   </p>
-                  <button type="submit" disabled={analyzing} className="btn-primary px-6">
-                    <Sparkles className="w-4 h-4" aria-hidden="true" />
-                    {analyzing ? 'Running ML Inference...' : 'Analyze Cognitive Demand'}
-                  </button>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(questionText || result) && (
+                      <button
+                        type="button"
+                        onClick={handleClearGuest}
+                        className="btn-secondary text-xs text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        Clear &amp; Reset
+                      </button>
+                    )}
+                    <button type="submit" disabled={analyzing} className="btn-primary px-6">
+                      <Sparkles className="w-4 h-4" aria-hidden="true" />
+                      {analyzing ? 'Running ML Inference...' : 'Analyze Cognitive Demand'}
+                    </button>
+                  </div>
                 </div>
               </form>
             </div>

@@ -2,7 +2,9 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
+import { WorkspaceStateProvider } from './contexts/WorkspaceStateContext';
 import ProtectedRoute from './components/ProtectedRoute';
+import TeacherRoute from './components/TeacherRoute';
 import AppLayout from './components/AppLayout';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
@@ -11,12 +13,12 @@ import SignupPage from './pages/SignupPage';
 // Lazy-loaded authenticated modules for fast initial homepage load & lag-free navigation
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const SingleAnalyzerPage = lazy(() => import('./pages/SingleAnalyzerPage'));
-const BatchCsvPage = lazy(() => import('./pages/BatchCsvPage'));
-const PdfPaperPage = lazy(() => import('./pages/PdfPaperPage'));
+const PaperBatchPage = lazy(() => import('./pages/PaperBatchPage'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage'));
 const ModelInsightsPage = lazy(() => import('./pages/ModelInsightsPage'));
 const CognitiveLabPage = lazy(() => import('./pages/CognitiveLabPage'));
 const QuestionBankPage = lazy(() => import('./pages/QuestionBankPage'));
+const PaperStudioPage = lazy(() => import('./pages/PaperStudioPage'));
 const HistoryReviewPage = lazy(() => import('./pages/HistoryReviewPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 
@@ -33,53 +35,49 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            {/* Public First Route (Homepage + Guest Analyzer) */}
-            <Route path="/" element={<HomePage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
+        <WorkspaceStateProvider>
+          <BrowserRouter>
+            <Routes>
+              {/* Public First Route (Homepage + Guest Analyzer) */}
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
 
-            {/* Protected Workspace Shell */}
-            <Route
-              element={
-                <ProtectedRoute>
-                  <AppLayout />
-                </ProtectedRoute>
-              }
-            >
+              {/* Protected Workspace Shell */}
               <Route
-                path="/dashboard"
                 element={
-                  <Suspense fallback={<PageLoader />}>
-                    <DashboardPage />
-                  </Suspense>
+                  <ProtectedRoute>
+                    <AppLayout />
+                  </ProtectedRoute>
                 }
-              />
-              <Route
-                path="/analyze"
-                element={
-                  <Suspense fallback={<PageLoader />}>
-                    <SingleAnalyzerPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/batch-csv"
-                element={
-                  <Suspense fallback={<PageLoader />}>
-                    <BatchCsvPage />
-                  </Suspense>
-                }
-              />
-              <Route
-                path="/pdf-paper"
-                element={
-                  <Suspense fallback={<PageLoader />}>
-                    <PdfPaperPage />
-                  </Suspense>
-                }
-              />
+              >
+                <Route
+                  path="/dashboard"
+                  element={
+                    <Suspense fallback={<PageLoader />}>
+                      <DashboardPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/analyze"
+                  element={
+                    <Suspense fallback={<PageLoader />}>
+                      <SingleAnalyzerPage />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/paper-analyzer"
+                  element={
+                    <Suspense fallback={<PageLoader />}>
+                      <PaperBatchPage />
+                    </Suspense>
+                  }
+                />
+                {/* Backward-compatible redirects from former separate routes */}
+                <Route path="/batch-csv" element={<Navigate to="/paper-analyzer" replace />} />
+                <Route path="/pdf-paper" element={<Navigate to="/paper-analyzer" replace />} />
               <Route
                 path="/analytics"
                 element={
@@ -113,6 +111,16 @@ export default function App() {
                 }
               />
               <Route
+                path="/paper-studio"
+                element={
+                  <TeacherRoute>
+                    <Suspense fallback={<PageLoader />}>
+                      <PaperStudioPage />
+                    </Suspense>
+                  </TeacherRoute>
+                }
+              />
+              <Route
                 path="/history"
                 element={
                   <Suspense fallback={<PageLoader />}>
@@ -134,6 +142,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
+        </WorkspaceStateProvider>
       </AuthProvider>
     </ThemeProvider>
   );

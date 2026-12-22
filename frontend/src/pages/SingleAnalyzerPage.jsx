@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { AlertCircle, CheckCircle2, Search, ShieldAlert, Sparkles } from 'lucide-react';
+import { AlertCircle, CheckCircle2, RotateCcw, Search, ShieldAlert, Sparkles } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useWorkspaceState } from '../contexts/WorkspaceStateContext';
 import {
   analysisApi,
   getErrorMessage,
@@ -13,20 +14,17 @@ import FeedbackModal from '../components/FeedbackModal';
 
 export default function SingleAnalyzerPage() {
   const { capabilities } = useAuth();
-  const [questionText, setQuestionText] = useState('');
-  const [branch, setBranch] = useState('');
-  const [subject, setSubject] = useState('');
-  const [marks, setMarks] = useState('');
-  const [saveToHistory, setSaveToHistory] = useState(true);
+  const { singleState, setSingleState, resetSingleState } = useWorkspaceState();
+  const { questionText, branch, subject, marks, saveToHistory, result, qualityData } = singleState;
 
   const [loading, setLoading] = useState(false);
   const [savingBank, setSavingBank] = useState(false);
   const [qualityLoading, setQualityLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [result, setResult] = useState(null);
-  const [qualityData, setQualityData] = useState(null);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+
+  const patchSingle = (updates) => setSingleState((prev) => ({ ...prev, ...updates }));
 
   const taxonomy = capabilities?.engineering_taxonomy || {};
   const availableSubjects =
@@ -40,7 +38,7 @@ export default function SingleAnalyzerPage() {
     }
     setError('');
     setNotice('');
-    setQualityData(null);
+    patchSingle({ qualityData: null });
     setLoading(true);
     try {
       const data = await analysisApi.analyzeSingle({
@@ -50,12 +48,18 @@ export default function SingleAnalyzerPage() {
         marks: marks ? Number(marks) : null,
         save_to_history: saveToHistory,
       });
-      setResult(data);
+      patchSingle({ result: data });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleClear = () => {
+    resetSingleState();
+    setError('');
+    setNotice('');
   };
 
   const handleSaveToBank = async () => {
@@ -87,7 +91,7 @@ export default function SingleAnalyzerPage() {
     setQualityLoading(true);
     try {
       const data = await labApi.checkSimilarity(result.question_text);
-      setQualityData(data);
+      patchSingle({ qualityData: data });
     } catch (err) {
       setError(getErrorMessage(err));
     } finally {
@@ -97,13 +101,26 @@ export default function SingleAnalyzerPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-          Single Question Analyzer
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Full Bloom classification, engineering course/topic detection, quality audit, question bank saving, and correction submission.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+            Single Question Analyzer
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Full Bloom classification, engineering course/topic detection, quality audit, question bank saving, and correction submission.
+          </p>
+        </div>
+
+        {(questionText || result) && (
+          <button
+            type="button"
+            onClick={handleClear}
+            className="btn-secondary text-xs text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+          >
+            <RotateCcw className="w-4 h-4" />
+            Clear &amp; Re-analyze
+          </button>
+        )}
       </div>
 
       <form onSubmit={handleAnalyze} className="surface-card p-5 sm:p-6 space-y-4">
@@ -115,7 +132,7 @@ export default function SingleAnalyzerPage() {
             id="single-q-text"
             rows={4}
             value={questionText}
-            onChange={(e) => setQuestionText(e.target.value)}
+            onChange={(e) => patchSingle({ questionText: e.target.value })}
             placeholder="Paste an engineering exam question, viva question, or assignment prompt..."
             className="input-field resize-y"
             required
@@ -130,10 +147,7 @@ export default function SingleAnalyzerPage() {
             <select
               id="single-branch"
               value={branch}
-              onChange={(e) => {
-                setBranch(e.target.value);
-                setSubject('');
-              }}
+              onChange={(e) => patchSingle({ branch: e.target.value, subject: '' })}
               className="input-field"
             >
               <option value="">Auto-Detect Branch</option>
@@ -152,7 +166,7 @@ export default function SingleAnalyzerPage() {
             <select
               id="single-subject"
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={(e) => patchSingle({ subject: e.target.value })}
               className="input-field"
               disabled={!branch}
             >
@@ -175,7 +189,7 @@ export default function SingleAnalyzerPage() {
               min="0.5"
               step="0.5"
               value={marks}
-              onChange={(e) => setMarks(e.target.value)}
+              onChange={(e) => patchSingle({ marks: e.target.value })}
               placeholder="e.g., 10"
               className="input-field"
             />
@@ -187,7 +201,7 @@ export default function SingleAnalyzerPage() {
             <input
               type="checkbox"
               checked={saveToHistory}
-              onChange={(e) => setSaveToHistory(e.target.checked)}
+              onChange={(e) => patchSingle({ saveToHistory: e.target.checked })}
               className="w-4 h-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
             />
             <span>Save result to my analysis history</span>

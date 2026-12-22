@@ -110,7 +110,7 @@ def require_role(allowed_roles: List[str]):
     """Role-based access control dependency."""
     async def role_checker(current_user: Dict[str, Any] = Depends(get_current_user)):
         user_role = current_user.get("role", "user")
-        if user_role not in allowed_roles and "admin" not in allowed_roles:
+        if user_role not in allowed_roles:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail=f"Access denied. Requires one of roles: {allowed_roles}"

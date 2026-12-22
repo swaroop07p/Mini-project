@@ -284,6 +284,155 @@ class TestBackendAPI(unittest.TestCase):
         self.assertEqual(r_bq.status_code, 200)
         self.assertEqual(r_bq.json()["valid_questions"], 2)
 
+    def test_12_paper_studio_teacher_rbac_and_persistence(self):
+        """Verify Smart Question Paper Studio enforces strict teacher-only access and CRUD persistence."""
+        # Non-teacher user must be denied (403) on all Paper Studio endpoints
+        student_signup = self.client.post("/api/auth/signup", json={
+            "email": "student.nonfaculty@engineering.edu",
+            "password": "StudentPassword123!",
+            "name": "Student User",
+            "role": "user"
+        })
+        self.assertEqual(student_signup.status_code, 200)
+        student_headers = {"Authorization": f"Bearer {student_signup.json()['access_token']}"}
+
+        for endpoint in ["/api/paper-studio/templates", "/api/paper-studio/documents", "/api/paper-studio/analyzed-questions"]:
+            r_denied = self.client.get(endpoint, headers=student_headers)
+            self.assertEqual(r_denied.status_code, 403, f"Expected 403 for student on {endpoint}")
+
+        r_unauth = self.client.get("/api/paper-studio/templates")
+        self.assertIn(r_unauth.status_code, (401, 403))
+
+        # Teacher receives all 6 editable templates
+        r_tmpls = self.client.get("/api/paper-studio/templates", headers=self.auth_headers)
+        self.assertEqual(r_tmpls.status_code, 200)
+        tmpl_ids = {t["id"] for t in r_tmpls.json()["templates"]}
+        self.assertEqual(
+            tmpl_ids,
+            {"vtu_cbcs", "vtu_mlc", "anna_part_ab", "autonomous_coep", "simple_bordered", "blank"}
+        )
+
+        # Create document (initial state)
+        sample_html = (
+            '<p style="text-align: right"><strong>BCS304</strong></p>'
+            '<h2 style="text-align: center">Model Question Paper</h2>'
+            '<table class="qp-code-boxes qp-usn-has-label"><tr><th class="qp-box-label">USN</th>'
+            '<td></td><td></td><td></td><td></td><td></td></tr></table>'
+            '<table class="qp-vtu-table"><tr><th colspan="3" class="qp-module-cell">Module - 1</th>'
+            '<th>Bloom</th><th>Marks</th></tr>'
+            '<tr><td><p>Q.01</p></td><td><p>a</p></td><td><p>Explain binary trees.</p></td>'
+            '<td><p>L2</p></td><td><p>10</p></td></tr>'
+            '<tr><td colspan="5" class="qp-or-cell"><p>OR</p></td></tr></table>'
+            '<div data-page-break="true" class="qp-page-break"></div>'
+            '<p>Page 2 continuation instructions.</p>'
+        )
+        r_create = self.client.post("/api/paper-studio/documents", json={
+            "title": "BCS304 Mid-Term Studio Paper",
+            "template_id": "vtu_cbcs",
+            "content_html": sample_html,
+            "metadata": {
+                "subject_code": "BCS304",
+                "subject_name": "Data Structures",
+                "header_text": "BCS304 Model",
+                "footer_left": "Dept of CSE",
+                "show_page_numbers": True
+            },
+            "formatting": {
+                "page_border": True,
+                "border_style": "double",
+                "font_family": "serif",
+                "base_font_size": 10,
+                "margin_mm": 13
+            }
+        }, headers=self.auth_headers)
+        self.assertEqual(r_create.status_code, 201)
+        doc = r_create.json()
+        doc_id = doc["id"]
+        self.__class__.studio_doc_id = doc_id
+        self.assertEqual(doc["version"], 1)
+
+        # Autosave update persists and bumps version
+        r_update = self.client.put(f"/api/paper-studio/documents/{doc_id}", json={
+            "title": "BCS304 Updated Final Studio Paper",
+            "content_html": sample_html + "<p><strong>Q.02.</strong> Compare AVL and Red-Black trees.</p>"
+        }, headers=self.auth_headers)
+        self.assertEqual(r_update.status_code, 200)
+        self.assertEqual(r_update.json()["version"], 2)
+
+        # Reload verifies persistence & teacher list ordering
+        r_get = self.client.get(f"/api/paper-studio/documents/{doc_id}", headers=self.auth_headers)
+        self.assertEqual(r_get.status_code, 200)
+        self.assertEqual(r_get.json()["title"], "BCS304 Updated Final Studio Paper")
+
+        r_list = self.client.get("/api/paper-studio/documents", headers=self.auth_headers)
+        self.assertEqual(r_list.status_code, 200)
+        self.assertTrue(any(d["id"] == doc_id for d in r_list.json()))
+
+    def test_13_paper_studio_analyzed_sync_and_a4_pdf(self):
+        """Verify synchronized Bloom questions panel and multi-page ReportLab A4 PDF export."""
+        r_sync = self.client.get("/api/paper-studio/analyzed-questions", headers=self.auth_headers)
+        self.assertEqual(r_sync.status_code, 200)
+        items = r_sync.json()["items"]
+        self.assertGreaterEqual(len(items), 1)
+        statuses = {i["verification_status"] for i in items}
+        self.assertIn("model_prediction", statuses)
+        # Ensure test_08 approved teacher correction surfaces cleanly if matching analyzed text or feedback exists
+        fb_approved_items = [
+            i for i in items if i["verification_status"] == "teacher_verified"
+        ]
+        # Submit an analysis matching test_08's corrected question text to verify live model vs teacher-verified distinction
+        r_match = self.client.post("/api/analyses/single", json={
+            "question_text": "Design an automated solar tracking dual-axis positioning system.",
+            "marks": 12.0,
+            "save_to_history": True
+        }, headers=self.auth_headers)
+        self.assertEqual(r_match.status_code, 200)
+
+        r_sync_after = self.client.get("/api/paper-studio/analyzed-questions", headers=self.auth_headers)
+        self.assertEqual(r_sync_after.status_code, 200)
+        matched = [
+            i for i in r_sync_after.json()["items"]
+            if "solar tracking dual-axis" in i["question_text"].lower()
+        ]
+        self.assertGreaterEqual(len(matched), 1)
+        self.assertEqual(matched[0]["verification_status"], "teacher_verified")
+        self.assertEqual(matched[0]["effective_bloom_level"], 6)
+
+        # Saved document multi-page A4 PDF Export
+        doc_id = self.__class__.studio_doc_id
+        r_pdf = self.client.get(f"/api/paper-studio/documents/{doc_id}/export-pdf", headers=self.auth_headers)
+        self.assertEqual(r_pdf.status_code, 200)
+        self.assertEqual(r_pdf.headers["content-type"], "application/pdf")
+        self.assertTrue(r_pdf.content.startswith(b"%PDF"))
+        self.assertGreater(len(r_pdf.content), 1500)
+
+        # Live export-pdf with 3-col Anna meta-grid & dragged custom colgroup/colwidth proportions
+        r_live_pdf = self.client.post("/api/paper-studio/export-pdf", json={
+            "title": "Anna Part A B Live Export",
+            "template_id": "anna_part_ab",
+            "content_html": (
+                '<table class="qp-meta-grid"><tr><td>Time: 3 Hours</td>'
+                '<td style="text-align: center"><strong>Answer ALL</strong></td>'
+                '<td style="text-align: right">Max. Marks 100</td></tr></table>'
+                '<table class="qp-anna-parta" style="width: 690px">'
+                '<colgroup><col style="width: 70px"><col style="width: 390px">'
+                '<col style="width: 70px"><col style="width: 70px"><col style="width: 90px"></colgroup>'
+                '<tr><th colwidth="70">Q.No</th><th colwidth="390">Question</th>'
+                '<th colwidth="70">Marks</th><th colwidth="70">CO</th><th colwidth="90">K-Level</th></tr>'
+                '<tr><td><p>1.</p></td><td><p>Define semaphore.</p></td><td><p>2</p></td><td><p>CO1</p></td><td><p>K1</p></td></tr></table>'
+            ),
+            "metadata": {"show_page_numbers": True},
+            "formatting": {"page_border": True, "border_style": "single", "margin_mm": 13}
+        }, headers=self.auth_headers)
+        self.assertEqual(r_live_pdf.status_code, 200)
+        self.assertTrue(r_live_pdf.content.startswith(b"%PDF"))
+
+        # Delete document cleans up cleanly
+        r_del = self.client.delete(f"/api/paper-studio/documents/{doc_id}", headers=self.auth_headers)
+        self.assertEqual(r_del.status_code, 200)
+        r_gone = self.client.get(f"/api/paper-studio/documents/{doc_id}", headers=self.auth_headers)
+        self.assertEqual(r_gone.status_code, 404)
+
 
 if __name__ == "__main__":
     unittest.main()

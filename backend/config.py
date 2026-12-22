@@ -28,7 +28,7 @@ class Settings:
     # Security & JWT
     JWT_SECRET: str = os.getenv("JWT_SECRET", "super-secret-question-intelligence-key-change-in-prod-2026")
     JWT_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 24))) # 24 hours
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 24 * 7))) # 7 days
     
     # Database
     MONGODB_URI: str = os.getenv("MONGODB_URI", "")

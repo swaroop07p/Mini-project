@@ -19,6 +19,7 @@ class InMemoryDatabase:
         self.feedback: Dict[str, Dict[str, Any]] = {}
         self.documents: Dict[str, Dict[str, Any]] = {}
         self.batch_jobs: Dict[str, Dict[str, Any]] = {}
+        self.paper_documents: Dict[str, Dict[str, Any]] = {}
 
     # User operations
     def find_user_by_email(self, email: str) -> Optional[Dict[str, Any]]:
@@ -114,6 +115,46 @@ class InMemoryDatabase:
             return record
         return None
 
+    # Smart Question Paper Studio operations
+    def insert_paper_document(self, data: Dict[str, Any]) -> str:
+        did = data.get("id") or str(uuid.uuid4())
+        now = datetime.now(timezone.utc).isoformat()
+        data["id"] = did
+        data["created_at"] = data.get("created_at") or now
+        data["updated_at"] = data.get("updated_at") or now
+        data["version"] = int(data.get("version", 1))
+        self.paper_documents[did] = data
+        return did
+
+    def find_paper_document(self, did: str, user_id: str) -> Optional[Dict[str, Any]]:
+        doc = self.paper_documents.get(did)
+        if doc and doc.get("user_id") == user_id:
+            return doc
+        return None
+
+    def list_paper_documents(self, user_id: str, limit: int = 50) -> List[Dict[str, Any]]:
+        docs = [d for d in self.paper_documents.values() if d.get("user_id") == user_id]
+        docs.sort(key=lambda x: x.get("updated_at", ""), reverse=True)
+        return docs[:limit]
+
+    def update_paper_document(self, did: str, user_id: str, updates: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        doc = self.paper_documents.get(did)
+        if not doc or doc.get("user_id") != user_id:
+            return None
+        for k, v in updates.items():
+            if v is not None:
+                doc[k] = v
+        doc["version"] = int(doc.get("version", 1)) + 1
+        doc["updated_at"] = datetime.now(timezone.utc).isoformat()
+        return doc
+
+    def delete_paper_document(self, did: str, user_id: str) -> bool:
+        doc = self.paper_documents.get(did)
+        if doc and doc.get("user_id") == user_id:
+            del self.paper_documents[did]
+            return True
+        return False
+
 
 class DatabaseManager:
     """Orchestrates either real MongoDB Atlas client or in-memory fallback."""
@@ -151,6 +192,8 @@ class DatabaseManager:
                 self.db.analyses.create_index([("user_id", pymongo.ASCENDING), ("timestamp", pymongo.DESCENDING)])
                 self.db.question_banks.create_index([("user_id", pymongo.ASCENDING), ("branch", pymongo.ASCENDING)])
                 self.db.feedback.create_index("status")
+                self.db.paper_documents.create_index([("user_id", pymongo.ASCENDING), ("updated_at", pymongo.DESCENDING)])
+                self.db.paper_documents.create_index("id", unique=True)
             except Exception as e:
                 print(f"[DB] Index creation warning: {e}")
 

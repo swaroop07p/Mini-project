@@ -23,7 +23,8 @@ from backend.routes import (
     lab,
     feedback,
     analytics,
-    reports
+    reports,
+    paper_studio
 )
 
 
@@ -91,6 +92,7 @@ app.include_router(lab.router, prefix="/api")
 app.include_router(feedback.router, prefix="/api")
 app.include_router(analytics.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")
+app.include_router(paper_studio.router, prefix="/api")
 
 
 @app.get("/")

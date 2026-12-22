@@ -39,6 +39,11 @@ def submit_feedback(
 
     fid = db_manager.in_memory.insert_feedback(doc)
     doc["id"] = fid
+    if db_manager.is_connected and db_manager.db is not None:
+        try:
+            db_manager.db.feedback.insert_one(dict(doc))
+        except Exception as e:
+            print(f"[DB] MongoDB feedback insert warning: {e}")
 
     # Also persist correction to Dataset/user_feedback_corrections.csv for future retraining
     try:
@@ -76,6 +81,19 @@ def list_feedback(
     current_user: dict = Depends(get_current_user)
 ):
     """Lists feedback records for educator review."""
+    if db_manager.is_connected and db_manager.db is not None:
+        try:
+            query = {"status": status} if status else {}
+            cursor = db_manager.db.feedback.find(query).sort("created_at", -1)
+            docs = []
+            for f in cursor:
+                f.pop("_id", None)
+                db_manager.in_memory.feedback[f["id"]] = f
+                docs.append(f)
+            if docs:
+                return [FeedbackItem(**i) for i in docs]
+        except Exception:
+            pass
     items = db_manager.in_memory.list_feedback(status=status)
     return [FeedbackItem(**i) for i in items]
 
@@ -98,6 +116,24 @@ def review_feedback(
         new_status=review_req.status,
         reviewer_id=current_user["user_id"]
     )
+    if db_manager.is_connected and db_manager.db is not None:
+        try:
+            from datetime import datetime, timezone
+            db_manager.db.feedback.update_one(
+                {"id": feedback_id},
+                {"$set": {
+                    "status": review_req.status,
+                    "reviewer_id": current_user["user_id"],
+                    "reviewed_at": datetime.now(timezone.utc).isoformat()
+                }}
+            )
+            found = db_manager.db.feedback.find_one({"id": feedback_id})
+            if found:
+                found.pop("_id", None)
+                db_manager.in_memory.feedback[feedback_id] = found
+                updated = found
+        except Exception:
+            pass
     if not updated:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

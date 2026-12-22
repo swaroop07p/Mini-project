@@ -3,17 +3,44 @@ import { authApi, publicApi } from '../services/api';
 
 const AuthContext = createContext(null);
 
+function isTokenLocallyExpired(jwtToken) {
+  try {
+    const parts = jwtToken.split('.');
+    if (parts.length !== 3) return true;
+    const base64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(base64));
+    if (typeof payload.exp === 'number') {
+      return payload.exp * 1000 <= Date.now();
+    }
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 export function AuthProvider({ children }) {
+  const [token, setToken] = useState(() => {
+    const stored = localStorage.getItem('qis_token');
+    if (stored && isTokenLocallyExpired(stored)) {
+      localStorage.removeItem('qis_token');
+      localStorage.removeItem('qis_user');
+      return null;
+    }
+    return stored;
+  });
+
   const [user, setUser] = useState(() => {
     try {
-      const raw = sessionStorage.getItem('qis_user');
+      const storedToken = localStorage.getItem('qis_token');
+      if (!storedToken) return null;
+      const raw = localStorage.getItem('qis_user');
       return raw ? JSON.parse(raw) : null;
     } catch {
       return null;
     }
   });
-  const [token, setToken] = useState(() => sessionStorage.getItem('qis_token'));
-  const [loading, setLoading] = useState(Boolean(sessionStorage.getItem('qis_token')));
+
+  const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('qis_token') && !user));
   const [capabilities, setCapabilities] = useState(null);
 
   // Fetch public capabilities once on mount
@@ -27,15 +54,23 @@ export function AuthProvider({ children }) {
   }, []);
 
   const clearSession = useCallback(() => {
+    localStorage.removeItem('qis_token');
+    localStorage.removeItem('qis_user');
     sessionStorage.removeItem('qis_token');
     sessionStorage.removeItem('qis_user');
     setToken(null);
     setUser(null);
+    window.dispatchEvent(new CustomEvent('qis:session-cleared'));
   }, []);
 
-  // Validate stored token with backend on startup
+  // Validate stored token with backend on startup (keeps user logged in across tab closes)
   useEffect(() => {
     if (!token) {
+      setLoading(false);
+      return;
+    }
+    if (isTokenLocallyExpired(token)) {
+      clearSession();
       setLoading(false);
       return;
     }
@@ -43,10 +78,14 @@ export function AuthProvider({ children }) {
       .getProfile()
       .then((profile) => {
         setUser(profile);
-        sessionStorage.setItem('qis_user', JSON.stringify(profile));
+        localStorage.setItem('qis_user', JSON.stringify(profile));
       })
-      .catch(() => {
-        clearSession();
+      .catch((err) => {
+        // Clear session only if token is actually rejected (401/403), not on transient network blips
+        const status = err?.response?.status;
+        if (status === 401 || status === 403) {
+          clearSession();
+        }
       })
       .finally(() => setLoading(false));
   }, [token, clearSession]);
@@ -65,8 +104,8 @@ export function AuthProvider({ children }) {
       email: authData.email,
       role: authData.role,
     };
-    sessionStorage.setItem('qis_token', authData.access_token);
-    sessionStorage.setItem('qis_user', JSON.stringify(profile));
+    localStorage.setItem('qis_token', authData.access_token);
+    localStorage.setItem('qis_user', JSON.stringify(profile));
     setToken(authData.access_token);
     setUser(profile);
     return profile;

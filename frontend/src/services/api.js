@@ -9,7 +9,7 @@ const api = axios.create({
 
 // Attach Bearer token automatically for authenticated endpoints
 api.interceptors.request.use((config) => {
-  const token = sessionStorage.getItem('qis_token');
+  const token = localStorage.getItem('qis_token');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -116,6 +116,30 @@ export const reportsApi = {
   },
   downloadPdf: async (itemId, fallbackFilename = 'assessment_report.pdf') => {
     const res = await api.get(`/reports/pdf/${itemId}`, { responseType: 'blob' });
+    triggerBlobDownload(res.data, fallbackFilename);
+  },
+};
+
+// 9. Smart Question Paper Studio (Teacher-Only)
+export const paperStudioApi = {
+  getTemplates: () => api.get('/paper-studio/templates').then((r) => r.data),
+  listDocuments: () => api.get('/paper-studio/documents').then((r) => r.data),
+  createDocument: (payload) => api.post('/paper-studio/documents', payload).then((r) => r.data),
+  getDocument: (docId) => api.get(`/paper-studio/documents/${docId}`).then((r) => r.data),
+  updateDocument: (docId, payload) =>
+    api.put(`/paper-studio/documents/${docId}`, payload).then((r) => r.data),
+  deleteDocument: (docId) => api.delete(`/paper-studio/documents/${docId}`).then((r) => r.data),
+  getAnalyzedQuestions: () => api.get('/paper-studio/analyzed-questions').then((r) => r.data),
+  downloadSavedPdf: async (docId, fallbackFilename = 'question_paper.pdf') => {
+    const res = await api.get(`/paper-studio/documents/${docId}/export-pdf`, {
+      responseType: 'blob',
+    });
+    triggerBlobDownload(res.data, fallbackFilename);
+  },
+  downloadLivePdf: async (payload, fallbackFilename = 'question_paper.pdf') => {
+    const res = await api.post('/paper-studio/export-pdf', payload, {
+      responseType: 'blob',
+    });
     triggerBlobDownload(res.data, fallbackFilename);
   },
 };

@@ -7,11 +7,13 @@ import {
   FlaskConical,
   Layers,
   ListChecks,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Split,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useWorkspaceState } from '../contexts/WorkspaceStateContext';
 import { getErrorMessage, labApi, questionBankApi } from '../services/api';
 import { BLOOM_LEVELS } from '../utils/bloom';
 import { BloomBadge } from '../components/BloomBadge';
@@ -27,40 +29,35 @@ const TABS = [
 
 export default function CognitiveLabPage() {
   const { capabilities } = useAuth();
-  const [activeTab, setActiveTab] = useState('robustness');
+  const { labState, setLabState, resetLabState } = useWorkspaceState();
+  const {
+    activeTab,
+    robQuestion,
+    robResult,
+    progTopic,
+    progBranch,
+    progSubject,
+    progResult,
+    upgQuestion,
+    upgTarget,
+    upgResult,
+    decQuestion,
+    decResult,
+    bpTitle,
+    bpBranch,
+    bpSubject,
+    bpTotalMarks,
+    bpTotalQs,
+    bpResult,
+    simQuestion,
+    simResult,
+  } = labState;
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  // Tab states
-  const [robQuestion, setRobQuestion] = useState(
-    'Explain the working principle of virtual memory and demand paging in operating systems.'
-  );
-  const [robResult, setRobResult] = useState(null);
-
-  const [progTopic, setProgTopic] = useState('Binary Search Trees');
-  const [progBranch, setProgBranch] = useState('CSE');
-  const [progSubject, setProgSubject] = useState('Data Structures & Algorithms');
-  const [progResult, setProgResult] = useState(null);
-
-  const [upgQuestion, setUpgQuestion] = useState('Define an operational amplifier.');
-  const [upgTarget, setUpgTarget] = useState(5);
-  const [upgResult, setUpgResult] = useState(null);
-
-  const [decQuestion, setDecQuestion] = useState(
-    'Explain the working principle of a transformer, derive its EMF equation, and calculate its efficiency under half-load.'
-  );
-  const [decResult, setDecResult] = useState(null);
-
-  const [bpTitle, setBpTitle] = useState('Mid-Term Engineering Exam');
-  const [bpBranch, setBpBranch] = useState('CSE');
-  const [bpSubject, setBpSubject] = useState('Data Structures & Algorithms');
-  const [bpTotalMarks, setBpTotalMarks] = useState(50);
-  const [bpTotalQs, setBpTotalQs] = useState(5);
-  const [bpResult, setBpResult] = useState(null);
-
-  const [simQuestion, setSimQuestion] = useState('');
-  const [simResult, setSimResult] = useState(null);
+  const patchLab = (updates) => setLabState((prev) => ({ ...prev, ...updates }));
 
   const taxonomy = capabilities?.engineering_taxonomy || {};
   const branches = capabilities?.engineering_branches || [];
@@ -94,16 +91,57 @@ export default function CognitiveLabPage() {
     }
   };
 
+  const hasAnyLabResult = Boolean(
+    robResult || progResult || upgResult || decResult || bpResult || simResult
+  );
+
+  const clearActiveTabResult = () => {
+    setError('');
+    setNotice('');
+    if (activeTab === 'robustness') patchLab({ robQuestion: '', robResult: null });
+    else if (activeTab === 'progression') patchLab({ progTopic: '', progResult: null });
+    else if (activeTab === 'upgrader') patchLab({ upgQuestion: '', upgResult: null });
+    else if (activeTab === 'decompose') patchLab({ decQuestion: '', decResult: null });
+    else if (activeTab === 'blueprint') patchLab({ bpResult: null });
+    else if (activeTab === 'similarity') patchLab({ simQuestion: '', simResult: null });
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
-          <FlaskConical className="w-6 h-6 text-brand-600" />
-          Cognitive Intelligence Lab
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Offline template-assisted &amp; trained-ML workbench: stress-test paraphrase sensitivity, elevate cognitive levels, decompose compound prompts, and build feasible exam blueprints.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
+            <FlaskConical className="w-6 h-6 text-brand-600" />
+            Cognitive Intelligence Lab
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Offline template-assisted &amp; trained-ML workbench: stress-test paraphrase sensitivity, elevate cognitive levels, decompose compound prompts, and build feasible exam blueprints.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={clearActiveTabResult}
+            className="btn-secondary text-xs text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            Clear Tab
+          </button>
+          {hasAnyLabResult && (
+            <button
+              type="button"
+              onClick={() => {
+                resetLabState();
+                setError('');
+                setNotice('');
+              }}
+              className="btn-secondary text-xs"
+            >
+              Reset All Lab Tabs
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Tab Navigation */}
@@ -115,7 +153,7 @@ export default function CognitiveLabPage() {
             role="tab"
             aria-selected={activeTab === id}
             onClick={() => {
-              setActiveTab(id);
+              patchLab({ activeTab: id });
               setError('');
               setNotice('');
             }}
@@ -155,13 +193,14 @@ export default function CognitiveLabPage() {
               id="rob-input"
               rows={3}
               value={robQuestion}
-              onChange={(e) => setRobQuestion(e.target.value)}
+              onChange={(e) => patchLab({ robQuestion: e.target.value })}
+              placeholder="Enter a question to test robustness across paraphrases..."
               className="input-field"
             />
             <button
               type="button"
-              disabled={loading}
-              onClick={() => runAction(async () => setRobResult(await labApi.testRobustness(robQuestion)))}
+              disabled={loading || robQuestion.trim().length < 5}
+              onClick={() => runAction(async () => patchLab({ robResult: await labApi.testRobustness(robQuestion) }))}
               className="btn-primary"
             >
               {loading ? 'Testing Paraphrases...' : 'Run Robustness Test (PCS)'}
@@ -230,7 +269,7 @@ export default function CognitiveLabPage() {
               <input
                 type="text"
                 value={progTopic}
-                onChange={(e) => setProgTopic(e.target.value)}
+                onChange={(e) => patchLab({ progTopic: e.target.value })}
                 className="input-field"
                 placeholder="e.g., Dijkstra's Algorithm"
               />
@@ -241,9 +280,11 @@ export default function CognitiveLabPage() {
                 value={progBranch}
                 onChange={(e) => {
                   const b = e.target.value;
-                  setProgBranch(b);
                   const firstSubj = Object.keys(taxonomy[b]?.subjects || {})[0];
-                  if (firstSubj) setProgSubject(firstSubj);
+                  patchLab({
+                    progBranch: b,
+                    ...(firstSubj ? { progSubject: firstSubj } : {}),
+                  });
                 }}
                 className="input-field"
               >
@@ -254,7 +295,11 @@ export default function CognitiveLabPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Subject</label>
-              <select value={progSubject} onChange={(e) => setProgSubject(e.target.value)} className="input-field">
+              <select
+                value={progSubject}
+                onChange={(e) => patchLab({ progSubject: e.target.value })}
+                className="input-field"
+              >
                 {Object.keys(taxonomy[progBranch]?.subjects || {}).map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -264,16 +309,16 @@ export default function CognitiveLabPage() {
 
           <button
             type="button"
-            disabled={loading}
+            disabled={loading || progTopic.trim().length < 2}
             onClick={() =>
               runAction(async () =>
-                setProgResult(
-                  await labApi.generateProgression({
+                patchLab({
+                  progResult: await labApi.generateProgression({
                     topic: progTopic,
                     subject: progSubject,
                     branch: progBranch,
-                  })
-                )
+                  }),
+                })
               )
             }
             className="btn-primary"
@@ -325,7 +370,8 @@ export default function CognitiveLabPage() {
             <textarea
               rows={3}
               value={upgQuestion}
-              onChange={(e) => setUpgQuestion(e.target.value)}
+              onChange={(e) => patchLab({ upgQuestion: e.target.value })}
+              placeholder="Enter an existing question to elevate to a target Bloom level..."
               className="input-field"
             />
           </div>
@@ -334,7 +380,7 @@ export default function CognitiveLabPage() {
               <label className="block text-xs font-semibold mb-1">Target Bloom Level</label>
               <select
                 value={upgTarget}
-                onChange={(e) => setUpgTarget(Number(e.target.value))}
+                onChange={(e) => patchLab({ upgTarget: Number(e.target.value) })}
                 className="input-field"
               >
                 {BLOOM_LEVELS.map((b) => (
@@ -346,15 +392,15 @@ export default function CognitiveLabPage() {
             </div>
             <button
               type="button"
-              disabled={loading}
+              disabled={loading || upgQuestion.trim().length < 5}
               onClick={() =>
                 runAction(async () =>
-                  setUpgResult(
-                    await labApi.upgradeQuestion({
+                  patchLab({
+                    upgResult: await labApi.upgradeQuestion({
                       question_text: upgQuestion,
                       target_bloom_level: upgTarget,
-                    })
-                  )
+                    }),
+                  })
                 )
               }
               className="btn-primary"
@@ -403,14 +449,15 @@ export default function CognitiveLabPage() {
             <textarea
               rows={3}
               value={decQuestion}
-              onChange={(e) => setDecQuestion(e.target.value)}
+              onChange={(e) => patchLab({ decQuestion: e.target.value })}
+              placeholder="Enter a multi-instruction question containing multiple verbs/clauses..."
               className="input-field"
             />
           </div>
           <button
             type="button"
-            disabled={loading}
-            onClick={() => runAction(async () => setDecResult(await labApi.decomposeQuestion(decQuestion)))}
+            disabled={loading || decQuestion.trim().length < 5}
+            onClick={() => runAction(async () => patchLab({ decResult: await labApi.decomposeQuestion(decQuestion) }))}
             className="btn-primary"
           >
             {loading ? 'Decomposing...' : 'Decompose & Classify Components'}
@@ -451,11 +498,27 @@ export default function CognitiveLabPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
               <label className="block text-xs font-semibold mb-1">Blueprint Title</label>
-              <input type="text" value={bpTitle} onChange={(e) => setBpTitle(e.target.value)} className="input-field" />
+              <input
+                type="text"
+                value={bpTitle}
+                onChange={(e) => patchLab({ bpTitle: e.target.value })}
+                className="input-field"
+              />
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Branch</label>
-              <select value={bpBranch} onChange={(e) => setBpBranch(e.target.value)} className="input-field">
+              <select
+                value={bpBranch}
+                onChange={(e) => {
+                  const b = e.target.value;
+                  const firstSubj = Object.keys(taxonomy[b]?.subjects || {})[0];
+                  patchLab({
+                    bpBranch: b,
+                    ...(firstSubj ? { bpSubject: firstSubj } : {}),
+                  });
+                }}
+                className="input-field"
+              >
                 {branches.map((b) => (
                   <option key={b.code} value={b.code}>{b.code}</option>
                 ))}
@@ -463,7 +526,11 @@ export default function CognitiveLabPage() {
             </div>
             <div>
               <label className="block text-xs font-semibold mb-1">Subject</label>
-              <select value={bpSubject} onChange={(e) => setBpSubject(e.target.value)} className="input-field">
+              <select
+                value={bpSubject}
+                onChange={(e) => patchLab({ bpSubject: e.target.value })}
+                className="input-field"
+              >
                 {Object.keys(taxonomy[bpBranch]?.subjects || {}).map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
@@ -477,7 +544,7 @@ export default function CognitiveLabPage() {
                   min={1}
                   max={50}
                   value={bpTotalQs}
-                  onChange={(e) => setBpTotalQs(Number(e.target.value))}
+                  onChange={(e) => patchLab({ bpTotalQs: Number(e.target.value) })}
                   className="input-field"
                 />
               </div>
@@ -487,7 +554,7 @@ export default function CognitiveLabPage() {
                   type="number"
                   min={5}
                   value={bpTotalMarks}
-                  onChange={(e) => setBpTotalMarks(Number(e.target.value))}
+                  onChange={(e) => patchLab({ bpTotalMarks: Number(e.target.value) })}
                   className="input-field"
                 />
               </div>
@@ -499,8 +566,8 @@ export default function CognitiveLabPage() {
             disabled={loading}
             onClick={() =>
               runAction(async () =>
-                setBpResult(
-                  await labApi.optimizeBlueprint({
+                patchLab({
+                  bpResult: await labApi.optimizeBlueprint({
                     title: bpTitle,
                     branch: bpBranch,
                     subject: bpSubject,
@@ -513,8 +580,8 @@ export default function CognitiveLabPage() {
                       { bloom_level: 4, target_percentage: 20 },
                       { bloom_level: 5, target_percentage: 10 },
                     ],
-                  })
-                )
+                  }),
+                })
               )
             }
             className="btn-primary"
@@ -565,7 +632,7 @@ export default function CognitiveLabPage() {
             <textarea
               rows={3}
               value={simQuestion}
-              onChange={(e) => setSimQuestion(e.target.value)}
+              onChange={(e) => patchLab({ simQuestion: e.target.value })}
               placeholder="Paste a question to check for duplicates, semantic similarity, or structural quality warnings..."
               className="input-field"
             />
@@ -573,7 +640,7 @@ export default function CognitiveLabPage() {
           <button
             type="button"
             disabled={loading || simQuestion.trim().length < 5}
-            onClick={() => runAction(async () => setSimResult(await labApi.checkSimilarity(simQuestion)))}
+            onClick={() => runAction(async () => patchLab({ simResult: await labApi.checkSimilarity(simQuestion) }))}
             className="btn-primary"
           >
             {loading ? 'Checking Corpus...' : 'Run Duplicate & Quality Audit'}

@@ -37,8 +37,28 @@ def get_analysis_history(
     current_user: dict = Depends(get_current_user)
 ):
     """Retrieves saved analysis history for the current authenticated user."""
+    uid = current_user["user_id"]
+    if db_manager.is_connected and db_manager.db is not None:
+        try:
+            cursor = (
+                db_manager.db.analyses
+                .find({"user_id": uid})
+                .sort("timestamp", -1)
+                .skip(skip)
+                .limit(limit)
+            )
+            docs = []
+            for r in cursor:
+                r.pop("_id", None)
+                db_manager.in_memory.analyses[r["id"]] = r
+                docs.append(r)
+            if docs:
+                return [PredictionResponse(**r) for r in docs]
+        except Exception as e:
+            print(f"[DB] MongoDB history query warning: {e}")
+
     records = db_manager.in_memory.list_analyses_for_user(
-        user_id=current_user["user_id"],
+        user_id=uid,
         limit=limit,
         skip=skip
     )
@@ -51,9 +71,28 @@ def get_batch_jobs(
     current_user: dict = Depends(get_current_user)
 ):
     """Lists saved batch/paper analysis jobs owned by the authenticated user."""
+    uid = current_user["user_id"]
+    if db_manager.is_connected and db_manager.db is not None:
+        try:
+            cursor = (
+                db_manager.db.batch_jobs
+                .find({"user_id": uid})
+                .sort("created_at", -1)
+                .limit(limit)
+            )
+            docs = []
+            for j in cursor:
+                j.pop("_id", None)
+                db_manager.in_memory.batch_jobs[j["job_id"]] = j
+                docs.append(j)
+            if docs:
+                return [BatchAnalysisResponse(**j) for j in docs]
+        except Exception as e:
+            print(f"[DB] MongoDB batches query warning: {e}")
+
     jobs = [
         j for j in db_manager.in_memory.batch_jobs.values()
-        if j.get("user_id") == current_user["user_id"]
+        if j.get("user_id") == uid
     ]
     jobs.sort(key=lambda x: x.get("created_at", ""), reverse=True)
     return [BatchAnalysisResponse(**j) for j in jobs[:limit]]
