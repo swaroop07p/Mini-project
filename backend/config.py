@@ -61,6 +61,30 @@ def load_dotenv(override_empty: bool = True) -> Dict[str, str]:
 load_dotenv()
 
 
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _resolve_repo_path(path_str: str) -> str:
+    p = Path(path_str)
+    if p.is_absolute() or p.exists():
+        return str(p)
+    candidate = BASE_DIR / p
+    return str(candidate) if candidate.exists() else str(p)
+
+
+def _parse_cors_origins(raw_origins: str) -> List[str]:
+    cleaned: List[str] = []
+    for item in (raw_origins or "*").split(","):
+        origin = item.strip()
+        if not origin:
+            continue
+        if origin != "*":
+            origin = origin.rstrip("/")
+        if origin not in cleaned:
+            cleaned.append(origin)
+    return cleaned or ["*"]
+
+
 class Settings:
     PROJECT_NAME: str = "Question Intelligence System"
     VERSION: str = "2.0.0"
@@ -78,25 +102,24 @@ class Settings:
     # Server & CORS
     HOST: str = os.getenv("HOST", "0.0.0.0")
     PORT: int = int(os.getenv("PORT", "8000"))
-    DEBUG: bool = os.getenv("DEBUG", "true").lower() in ("1", "true", "yes", "on")
+    DEBUG: bool = os.getenv("DEBUG", "false").lower() in ("1", "true", "yes", "on")
     ALLOWED_ORIGINS: str = os.getenv("ALLOWED_ORIGINS", "*")
-    CORS_ORIGINS: List[str] = [
-        o.strip()
-        for o in (os.getenv("CORS_ORIGINS") or os.getenv("ALLOWED_ORIGINS") or "*").split(",")
-        if o.strip()
-    ] or ["*"]
+    CORS_ORIGINS: List[str] = _parse_cors_origins(
+        os.getenv("CORS_ORIGINS") or os.getenv("ALLOWED_ORIGINS") or "*"
+    )
+    CORS_ORIGIN_REGEX: str = os.getenv("CORS_ORIGIN_REGEX", "").strip()
 
     # File upload limits
     MAX_UPLOAD_SIZE_MB: int = int(os.getenv("MAX_UPLOAD_SIZE_MB", "15"))
 
-    # Artifacts Paths
-    BLOOM_MODEL_PATH: str = os.getenv("BLOOM_MODEL_PATH", "artifacts/bloom_classifier.joblib")
-    SUBJECT_MODEL_PATH: str = os.getenv("SUBJECT_MODEL_PATH", "artifacts/subject_classifier.joblib")
-    ENGINEERING_MODEL_PATH: str = os.getenv("ENGINEERING_MODEL_PATH", "artifacts/engineering_classifier.joblib")
-    CALIBRATION_PATH: str = os.getenv("CALIBRATION_PATH", "artifacts/calibration_config.json")
-    LEXICON_PATH: str = os.getenv("LEXICON_PATH", "Dataset/Blooms_Taxonomy.csv")
-    MANIFEST_PATH: str = os.getenv("MANIFEST_PATH", "artifacts/manifest.json")
-    METRICS_PATH: str = os.getenv("METRICS_PATH", "artifacts/metrics.json")
+    # Artifacts Paths (resolved safely from repo root)
+    BLOOM_MODEL_PATH: str = _resolve_repo_path(os.getenv("BLOOM_MODEL_PATH", "artifacts/bloom_classifier.joblib"))
+    SUBJECT_MODEL_PATH: str = _resolve_repo_path(os.getenv("SUBJECT_MODEL_PATH", "artifacts/subject_classifier.joblib"))
+    ENGINEERING_MODEL_PATH: str = _resolve_repo_path(os.getenv("ENGINEERING_MODEL_PATH", "artifacts/engineering_classifier.joblib"))
+    CALIBRATION_PATH: str = _resolve_repo_path(os.getenv("CALIBRATION_PATH", "artifacts/calibration_config.json"))
+    LEXICON_PATH: str = _resolve_repo_path(os.getenv("LEXICON_PATH", "Dataset/Blooms_Taxonomy.csv"))
+    MANIFEST_PATH: str = _resolve_repo_path(os.getenv("MANIFEST_PATH", "artifacts/manifest.json"))
+    METRICS_PATH: str = _resolve_repo_path(os.getenv("METRICS_PATH", "artifacts/metrics.json"))
 
     # Gemini API (Cognitive Intelligence Lab generative features)
     GEMINI_API_KEY: str = os.getenv("GEMINI_API_KEY", "") or os.getenv("GOOGLE_API_KEY", "")

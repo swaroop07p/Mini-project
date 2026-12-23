@@ -18,7 +18,7 @@ import {
   FilePlus2,
   FileMinus2,
 } from 'lucide-react';
-import api, { paperStudioApi } from '../services/api';
+import api, { API_BASE_URL, paperStudioApi } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { buildStudioExtensions } from '../utils/tiptapExtensions';
 import {
@@ -294,7 +294,7 @@ export default function PaperStudioPage() {
       if (!dirtyRef.current || !latestStateRef.current?.activeDocId) return;
       const snap = latestStateRef.current;
       const token = localStorage.getItem('qis_token');
-      const base = (api.defaults?.baseURL || import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+      const base = API_BASE_URL;
       if (!token) return;
       try {
         fetch(`${base}/paper-studio/documents/${snap.activeDocId}`, {

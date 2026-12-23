@@ -169,7 +169,8 @@ class DatabaseManager:
             try:
                 self.client = pymongo.MongoClient(
                     settings.MONGODB_URI,
-                    serverSelectionTimeoutMS=3000
+                    serverSelectionTimeoutMS=8000,
+                    connectTimeoutMS=8000,
                 )
                 self.client.admin.command("ping")
                 self.db = self.client[settings.MONGODB_DB_NAME]

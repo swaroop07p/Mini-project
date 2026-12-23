@@ -66,11 +66,13 @@ app = FastAPI(
     lifespan=lifespan
 )
 
-# CORS Middleware configuration
+# CORS Middleware configuration (handles both explicit Vercel domains and wildcard fallback cleanly)
+_wildcard_cors = settings.CORS_ORIGINS == ["*"] and not settings.CORS_ORIGIN_REGEX
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
-    allow_credentials=True,
+    allow_origins=[] if (settings.CORS_ORIGIN_REGEX and settings.CORS_ORIGINS == ["*"]) else settings.CORS_ORIGINS,
+    allow_origin_regex=settings.CORS_ORIGIN_REGEX or None,
+    allow_credentials=not _wildcard_cors,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -95,7 +97,7 @@ app.include_router(reports.router, prefix="/api")
 app.include_router(paper_studio.router, prefix="/api")
 
 
-@app.get("/")
+@app.api_route("/", methods=["GET", "HEAD"])
 def root_redirect():
     """Root redirect returning system info and API documentation links."""
     return {

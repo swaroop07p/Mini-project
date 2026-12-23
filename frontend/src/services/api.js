@@ -1,10 +1,18 @@
 import axios from 'axios';
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api';
+export function resolveApiBaseUrl() {
+  const raw = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || '')
+    .trim()
+    .replace(/\/+$/, '');
+  if (!raw) return '/api';
+  return raw.endsWith('/api') ? raw : `${raw}/api`;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 const api = axios.create({
-  baseURL: BASE_URL,
-  timeout: 45000,
+  baseURL: API_BASE_URL,
+  timeout: 65000,
 });
 
 // Attach Bearer token automatically for authenticated endpoints
@@ -88,13 +96,13 @@ export const questionBankApi = {
 export const labApi = {
   getStatus: () => api.get('/lab/status').then((r) => r.data),
   testRobustness: (question_text) =>
-    api.post('/lab/robustness', { question_text }, { timeout: 60000 }).then((r) => r.data),
+    api.post('/lab/robustness', { question_text }, { timeout: 75000 }).then((r) => r.data),
   generateProgression: (payload) =>
-    api.post('/lab/progression', payload, { timeout: 60000 }).then((r) => r.data),
+    api.post('/lab/progression', payload, { timeout: 75000 }).then((r) => r.data),
   upgradeQuestion: (payload) =>
-    api.post('/lab/upgrade', payload, { timeout: 60000 }).then((r) => r.data),
+    api.post('/lab/upgrade', payload, { timeout: 75000 }).then((r) => r.data),
   decomposeQuestion: (question_text) =>
-    api.post('/lab/decompose', { question_text }, { timeout: 60000 }).then((r) => r.data),
+    api.post('/lab/decompose', { question_text }, { timeout: 75000 }).then((r) => r.data),
   optimizeBlueprint: (payload) => api.post('/lab/blueprint', payload).then((r) => r.data),
   checkSimilarity: (question_text, threshold = 0.35) =>
     api.post('/lab/similarity', { question_text, threshold }).then((r) => r.data),

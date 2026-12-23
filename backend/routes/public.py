@@ -11,7 +11,7 @@ from ml.engineering_taxonomy import ENGINEERING_TAXONOMY
 
 router = APIRouter(prefix="", tags=["Public"])
 
-@router.get("/health")
+@router.api_route("/health", methods=["GET", "HEAD"])
 def get_health():
     """Returns system status, ML model readiness, and database connectivity."""
     engine = get_engine()
