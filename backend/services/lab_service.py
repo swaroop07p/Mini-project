@@ -55,6 +55,102 @@ class LabService:
 
     def __init__(self):
         self.engine = get_engine()
+        self._para_tokenizer = None
+        self._para_model = None
+        self._para_load_attempted = False
+        self._decomp_tokenizer = None
+        self._decomp_model = None
+        self._decomp_load_attempted = False
+
+    def _load_paraphrase_model(self):
+        if self._para_load_attempted:
+            return
+        self._para_load_attempted = True
+        try:
+            import os
+            from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+            model_dir = os.path.join("artifacts", "paraphrase_model")
+            if os.path.isdir(model_dir):
+                self._para_tokenizer = AutoTokenizer.from_pretrained(model_dir)
+                self._para_model = AutoModelForSeq2SeqLM.from_pretrained(model_dir)
+                self._para_model.eval()
+        except Exception:
+            self._para_tokenizer = None
+            self._para_model = None
+
+    def _generate_ml_paraphrases(self, text: str) -> List[Dict[str, str]]:
+        self._load_paraphrase_model()
+        if self._para_model is None or self._para_tokenizer is None:
+            return []
+        try:
+            inp = self._para_tokenizer(f"paraphrase: {text}", return_tensors="pt", max_length=128, truncation=True)
+            outs = self._para_model.generate(**inp, max_new_tokens=64, num_beams=5, num_return_sequences=5, do_sample=False)
+            norm = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
+            orig_norm = norm(text)
+            orig_nums = set(re.findall(r'\b\d+(?:\.\d+)?\b', text))
+            orig_acronyms = set(re.findall(r'\b[A-Z]{2,}\b', text))
+            valid = []
+            seen_norm = {orig_norm}
+            for o in outs:
+                cand = self._para_tokenizer.decode(o, skip_special_tokens=True).strip()
+                if len(cand) < 8:
+                    continue
+                c_norm = norm(cand)
+                if c_norm in seen_norm:
+                    continue
+                if set(re.findall(r'\b\d+(?:\.\d+)?\b', cand)) != orig_nums:
+                    continue
+                if not orig_acronyms.issubset(set(re.findall(r'\b[A-Z]{2,}\b', cand))):
+                    continue
+                seen_norm.add(c_norm)
+                valid.append({"reworded_question": cand, "variation_style": "Flan-T5 ML Paraphrase"})
+            return valid
+        except Exception:
+            return []
+
+    def _load_decomposition_model(self):
+        if self._decomp_load_attempted:
+            return
+        self._decomp_load_attempted = True
+        try:
+            import os
+            from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
+            model_dir = os.path.join("artifacts", "decomposition_model")
+            if os.path.isdir(model_dir):
+                self._decomp_tokenizer = AutoTokenizer.from_pretrained(model_dir)
+                self._decomp_model = AutoModelForSeq2SeqLM.from_pretrained(model_dir)
+                self._decomp_model.eval()
+        except Exception:
+            self._decomp_tokenizer = None
+            self._decomp_model = None
+
+    def _generate_ml_decomposition(self, text: str) -> List[str]:
+        self._load_decomposition_model()
+        if self._decomp_model is None or self._decomp_tokenizer is None:
+            return []
+        try:
+            inp = self._decomp_tokenizer(f"decompose: {text}", return_tensors="pt", max_length=160, truncation=True)
+            out = self._decomp_model.generate(**inp, max_new_tokens=128, num_beams=4, no_repeat_ngram_size=3)
+            decoded = self._decomp_tokenizer.decode(out[0], skip_special_tokens=True).strip()
+            raw_steps = [s.strip() for s in decoded.split("||")]
+            clean_steps = []
+            seen = set()
+            for s in raw_steps:
+                if re.search(r'#\d+', s):
+                    return []
+                s = re.sub(r'^(?:returns?)\s+', '', s, flags=re.IGNORECASE).strip()
+                s = re.sub(r"\s+'s\b", "'s", s)
+                if len(s) < 6:
+                    continue
+                s = s[0].upper() + s[1:]
+                key = s.lower()
+                if key in seen:
+                    return []
+                seen.add(key)
+                clean_steps.append(s)
+            return clean_steps if len(clean_steps) >= 2 else []
+        except Exception:
+            return []
 
     # -------------------------------------------------------------------------
     # Shared Persistence Helper: Question Bank + Analysis History + Paper Studio
@@ -187,26 +283,40 @@ class LabService:
     # -------------------------------------------------------------------------
     # 1. Robustness Engine (Gemini 5x Rewording + ML Prediction)
     # -------------------------------------------------------------------------
-    def test_robustness(self, question_text: str) -> RobustnessTestResponse:
+    def test_robustness(self, question_text: str, engine_mode: str = "gemini") -> RobustnessTestResponse:
         """
-        Generates 5 semantic-preserving rewordings using Gemini LLM (with offline fallback)
-        and predicts each reworded question via our trained ML Bloom classifier.
+        Generates 5 semantic-preserving rewordings using Gemini LLM or Local Flan-T5 ML
+        (with offline rule-based fallback) and predicts each via our trained ML Bloom classifier.
         """
         baseline_pred = self.engine.predict(question_text)
         base_lvl = baseline_pred["predicted_bloom_level"] or 2
         base_name = baseline_pred["predicted_bloom_name"] or "Understand"
         base_conf = baseline_pred["confidence"]
 
-        gemini_paraphrases, err_msg, model_used = gemini_lab_service.reword_for_robustness(question_text)
+        gemini_paraphrases, err_msg, model_used = ([], None, None)
+        if engine_mode != "local_ml":
+            gemini_paraphrases, err_msg, model_used = gemini_lab_service.reword_for_robustness(question_text)
 
         if gemini_paraphrases and len(gemini_paraphrases) > 0:
             paraphrase_specs = gemini_paraphrases
             gen_source = "gemini"
             llm_notice = None
         else:
-            paraphrase_specs = self._generate_paraphrases_fallback(question_text)
-            gen_source = "fallback"
-            llm_notice = err_msg or "Generated with built-in syntactic rephraser."
+            ml_specs = self._generate_ml_paraphrases(question_text)
+            fb_specs = self._generate_paraphrases_fallback(question_text)
+            seen_q = {question_text.strip().lower()}
+            paraphrase_specs = []
+            for item in ml_specs + fb_specs:
+                k = item["reworded_question"].strip().lower()
+                if k not in seen_q:
+                    seen_q.add(k)
+                    paraphrase_specs.append(item)
+            if ml_specs:
+                gen_source = "local_ml"
+                llm_notice = None if engine_mode == "local_ml" else (err_msg or "Using local Flan-T5 paraphrase model.")
+            else:
+                gen_source = "fallback"
+                llm_notice = err_msg or "Generated with built-in syntactic rephraser."
 
         results: List[ParaphraseResult] = []
         matches = 0
@@ -612,12 +722,14 @@ class LabService:
     # -------------------------------------------------------------------------
     # 4. Compound-Question Decomposition (Gemini LLM + ML Per Component)
     # -------------------------------------------------------------------------
-    def decompose_question(self, question_text: str) -> DecompositionResponse:
+    def decompose_question(self, question_text: str, engine_mode: str = "gemini") -> DecompositionResponse:
         """
-        Splits compound prompts using Gemini LLM (with clean regex fallback),
+        Splits compound prompts using Gemini LLM or Local Flan-T5 ML (with clean regex fallback),
         and runs the trained ML Bloom classifier on each atomic sub-question.
         """
-        gemini_data, err_msg, model_used = gemini_lab_service.decompose_compound_question(question_text)
+        gemini_data, err_msg, model_used = (None, None, None)
+        if engine_mode != "local_ml":
+            gemini_data, err_msg, model_used = gemini_lab_service.decompose_compound_question(question_text)
 
         if gemini_data and gemini_data.get("components"):
             raw_comps = gemini_data["components"]
@@ -625,13 +737,21 @@ class LabService:
             gen_source = "gemini"
             llm_notice = None
         else:
-            raw_parts = [
-                p.strip()
-                for p in re.split(r";|\band\s+(?=(?:explain|describe|calculate|compute|analyze|analyse|evaluate|design|compare|derive|justify|write|implement|find|determine|list|define))", question_text.strip(), flags=re.IGNORECASE)
-                if p and p.strip()
-            ]
-            if not raw_parts:
-                raw_parts = [question_text.strip()]
+            ml_parts = self._generate_ml_decomposition(question_text)
+            if ml_parts:
+                raw_parts = ml_parts
+                gen_source = "local_ml"
+                llm_notice = None if engine_mode == "local_ml" else (err_msg or "Using local Flan-T5 decomposition model.")
+            else:
+                raw_parts = [
+                    p.strip()
+                    for p in re.split(r";|\band\s+(?=(?:explain|describe|calculate|compute|analyze|analyse|evaluate|design|compare|derive|justify|write|implement|find|determine|list|define))", question_text.strip(), flags=re.IGNORECASE)
+                    if p and p.strip()
+                ]
+                if not raw_parts:
+                    raw_parts = [question_text.strip()]
+                gen_source = "fallback"
+                llm_notice = err_msg or "Decomposed with rule-based splitter."
             raw_comps = [
                 {
                     "sub_question": part,

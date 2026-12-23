@@ -41,7 +41,7 @@ def test_robustness(
     current_user: dict = Depends(get_current_user),
 ):
     """Paraphrase consistency and adversarial robustness evaluation using Gemini + ML model."""
-    return lab_service.test_robustness(request.question_text)
+    return lab_service.test_robustness(request.question_text, engine_mode=request.engine_mode)
 
 
 @router.post("/progression", response_model=SixLevelProgressionResponse)
@@ -81,7 +81,7 @@ def decompose_question(
     current_user: dict = Depends(get_current_user),
 ):
     """Compound-question multi-clause cognitive decomposition via Gemini + ML classifier."""
-    return lab_service.decompose_question(request.question_text)
+    return lab_service.decompose_question(request.question_text, engine_mode=request.engine_mode)
 
 
 @router.post("/blueprint", response_model=BlueprintOptimizationResponse)

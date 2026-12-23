@@ -377,6 +377,8 @@ function CognitiveLabInner() {
   const [bankSummary, setBankSummary] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [robEngineMode, setRobEngineMode] = useState('gemini');
+  const [decEngineMode, setDecEngineMode] = useState('gemini');
   const [copiedId, setCopiedId] = useState('');
 
   // Studio / Upgrader save-to-workspace toggles (true by default per user workflow)
@@ -793,20 +795,46 @@ function CognitiveLabInner() {
               />
             </div>
 
-            <button
-              type="button"
-              disabled={loading || robQuestion.trim().length < 5}
-              onClick={() =>
-                runAction(async () => {
-                  const res = await labApi.testRobustness(robQuestion);
-                  setField('robResult', res);
-                })
-              }
-              className="btn-primary"
-            >
-              <ShieldCheck className="w-4 h-4" />
-              {loading ? 'Rewording via Gemini & Classifying...' : 'Generate 5 Rewordings & Check Stability'}
-            </button>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setRobEngineMode('gemini')}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                    robEngineMode === 'gemini'
+                      ? 'bg-brand-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Gemini API
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRobEngineMode('local_ml')}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                    robEngineMode === 'local_ml'
+                      ? 'bg-brand-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Local ML (Flan-T5)
+                </button>
+              </div>
+              <button
+                type="button"
+                disabled={loading || robQuestion.trim().length < 5}
+                onClick={() =>
+                  runAction(async () => {
+                    const res = await labApi.testRobustness(robQuestion, robEngineMode);
+                    setField('robResult', res);
+                  })
+                }
+                className="btn-primary"
+              >
+                <ShieldCheck className="w-4 h-4" />
+                {loading ? 'Rewording & Classifying...' : 'Generate 5 Rewordings & Check Stability'}
+              </button>
+            </div>
 
             {robResult && (
               <div className="space-y-5 pt-5 border-t border-slate-200 dark:border-slate-800">
@@ -1484,20 +1512,46 @@ function CognitiveLabInner() {
               />
             </div>
 
-            <button
-              type="button"
-              disabled={loading || decQuestion.trim().length < 5}
-              onClick={() =>
-                runAction(async () => {
-                  const res = await labApi.decomposeQuestion(decQuestion);
-                  setField('decResult', res);
-                })
-              }
-              className="btn-primary"
-            >
-              <Split className="w-4 h-4" />
-              {loading ? 'Decomposing via Gemini & ML...' : 'Decompose & Grade Sub-Tasks'}
-            </button>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setDecEngineMode('gemini')}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                    decEngineMode === 'gemini'
+                      ? 'bg-brand-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Gemini API
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDecEngineMode('local_ml')}
+                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
+                    decEngineMode === 'local_ml'
+                      ? 'bg-brand-600 text-white'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Local ML (Flan-T5)
+                </button>
+              </div>
+              <button
+                type="button"
+                disabled={loading || decQuestion.trim().length < 5}
+                onClick={() =>
+                  runAction(async () => {
+                    const res = await labApi.decomposeQuestion(decQuestion, decEngineMode);
+                    setField('decResult', res);
+                  })
+                }
+                className="btn-primary"
+              >
+                <Split className="w-4 h-4" />
+                {loading ? 'Decomposing & Grading...' : 'Decompose & Grade Sub-Tasks'}
+              </button>
+            </div>
 
             {decResult && (
               <div className="space-y-4 pt-5 border-t border-slate-200 dark:border-slate-800">
