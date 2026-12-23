@@ -12,6 +12,7 @@ import {
 import { BarChart3, Download, GitCompare, Info } from 'lucide-react';
 import { analysisApi, analyticsApi, getErrorMessage, reportsApi } from '../services/api';
 import { BLOOM_LEVELS } from '../utils/bloom';
+import { ChartTooltip, useChartTheme } from '../components/ChartUI';
 
 const TARGET_PRESETS = {
   AICTE_OBE: {
@@ -29,6 +30,7 @@ const TARGET_PRESETS = {
 };
 
 export default function AnalyticsPage() {
+  const chart = useChartTheme();
   const [dashboard, setDashboard] = useState(null);
   const [batches, setBatches] = useState([]);
   const [presetKey, setPresetKey] = useState('AICTE_OBE');
@@ -86,14 +88,19 @@ export default function AnalyticsPage() {
   }));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-          Assessment Analytics &amp; Paper Comparison
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-          Compare your actual question Bloom distributions against educator targets and analyze processed papers across sessions.
-        </p>
+    <div className="space-y-6 animate-fadeIn">
+      <div className="page-banner flex items-center gap-3.5">
+        <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-cyan-500 flex items-center justify-center text-white shadow-glow shrink-0">
+          <BarChart3 className="w-5 h-5" />
+        </div>
+        <div>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+            Assessment Analytics &amp; Paper Comparison
+          </h1>
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Compare your actual question Bloom distributions against educator targets and analyze processed papers across sessions.
+          </p>
+        </div>
       </div>
 
       {error && (
@@ -139,13 +146,23 @@ export default function AnalyticsPage() {
             <div className="lg:col-span-2 h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={targetComparisonData}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis unit="%" tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
-                  <Bar dataKey="actualPct" name="Your Actual (%)" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-                  <Bar dataKey="targetPct" name="Target (%)" fill="#14b8a6" radius={[4, 4, 0, 0]} />
+                  <defs>
+                    <linearGradient id="actualGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#6366f1" stopOpacity={1} />
+                      <stop offset="100%" stopColor="#4338ca" stopOpacity={0.85} />
+                    </linearGradient>
+                    <linearGradient id="targetGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#2dd4bf" stopOpacity={1} />
+                      <stop offset="100%" stopColor="#0d9488" stopOpacity={0.85} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} vertical={false} />
+                  <XAxis dataKey="name" tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                  <YAxis unit="%" tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                  <Tooltip cursor={{ fill: chart.cursorFill }} content={<ChartTooltip suffix="%" />} />
+                  <Legend wrapperStyle={chart.legendStyle} />
+                  <Bar dataKey="actualPct" name="Your Actual" fill="url(#actualGrad)" radius={[6, 6, 2, 2]} />
+                  <Bar dataKey="targetPct" name="Target" fill="url(#targetGrad)" radius={[6, 6, 2, 2]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -254,23 +271,23 @@ export default function AnalyticsPage() {
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={paperComparisonData}>
-                  <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis unit="%" tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} vertical={false} />
+                  <XAxis dataKey="name" tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                  <YAxis unit="%" tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                  <Tooltip cursor={{ fill: chart.cursorFill }} content={<ChartTooltip suffix="%" />} />
+                  <Legend wrapperStyle={chart.legendStyle} />
                   <Bar
                     dataKey="paperA"
-                    name={jobA ? `${jobA.filename || 'Paper A'} (%)` : 'Paper A (%)'}
+                    name={jobA ? `${jobA.filename || 'Paper A'}` : 'Paper A'}
                     fill="#6366f1"
-                    radius={[4, 4, 0, 0]}
+                    radius={[6, 6, 2, 2]}
                   />
                   {jobB && (
                     <Bar
                       dataKey="paperB"
-                      name={`${jobB.filename || 'Paper B'} (%)`}
+                      name={jobB.filename || 'Paper B'}
                       fill="#f59e0b"
-                      radius={[4, 4, 0, 0]}
+                      radius={[6, 6, 2, 2]}
                     />
                   )}
                 </BarChart>

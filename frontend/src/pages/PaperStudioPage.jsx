@@ -617,7 +617,7 @@ export default function PaperStudioPage() {
   return (
     <div className="space-y-2.5 animate-fadeIn max-w-full">
       {/* Compact Top Bar (keeps A4 sheet elevated cleanly in viewport) */}
-      <header className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-3 py-2.5 shadow-sm space-y-2">
+      <header className="surface-card px-3.5 py-2.5 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           {/* Brand + Editable Document Title */}
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -848,7 +848,7 @@ export default function PaperStudioPage() {
         {/* Desk Surface + Middle A4 Sheet Container + Bottom Page Controls */}
         <section
           aria-label="A4 Document Editor Canvas"
-          className="bg-slate-200/70 dark:bg-slate-900/60 border border-slate-300/70 dark:border-slate-800 rounded-2xl p-2 sm:p-3 overflow-x-hidden min-h-[75vh] flex flex-col items-center"
+          className="bg-slate-200/70 dark:bg-[#040711] bg-dot-grid border border-slate-300/80 dark:border-slate-800/80 rounded-2xl p-2 sm:p-3 overflow-x-hidden min-h-[75vh] flex flex-col items-center shadow-inner"
         >
           {loadingWorkspace ? (
             <div className="py-24 flex flex-col items-center gap-3">
@@ -924,7 +924,7 @@ export default function PaperStudioPage() {
               {/* Bottom A4 Page Management Strip (+ Add A4 Page / Delete Current Page) */}
               <div
                 ref={bottomPageBarRef}
-                className="mt-4 flex flex-wrap items-center justify-center gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 shadow-sm print:hidden"
+                className="mt-4 flex flex-wrap items-center justify-center gap-2 surface-card px-3.5 py-2 print:hidden"
               >
                 <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums px-1">
                   Page {pageStats.currentPage} of {pageStats.totalPages}
@@ -958,7 +958,7 @@ export default function PaperStudioPage() {
         </section>
 
         {/* Desktop Right-Side Analyzed Questions Panel (sticky) */}
-        <div className="hidden lg:block sticky top-16 h-[calc(100vh-5.2rem)] rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-sm">
+        <div className="hidden lg:block sticky top-16 h-[calc(100vh-5.2rem)] rounded-2xl surface-card overflow-hidden">
           <AnalyzedQuestionsPanel
             items={analyzedItems}
             loading={analyzedLoading}

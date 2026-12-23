@@ -181,29 +181,73 @@ class TestBackendAPI(unittest.TestCase):
         self.assertEqual(r_del.status_code, 200)
 
     def test_07_cognitive_intelligence_lab(self):
-        """Verify Cognitive Lab interactive endpoints."""
+        """Verify Cognitive Lab interactive endpoints, Gemini integration hooks, and DB sync."""
+        r_status = self.client.get("/api/lab/status", headers=self.auth_headers)
+        self.assertEqual(r_status.status_code, 200)
+        self.assertIn("gemini_configured", r_status.json())
+        self.assertIn("ml_engine_loaded", r_status.json())
+
         r_rob = self.client.post("/api/lab/robustness", json={
             "question_text": "Explain the concept of virtual memory and demand paging in modern operating systems."
         }, headers=self.auth_headers)
         self.assertEqual(r_rob.status_code, 200)
-        self.assertIn("paraphrase_consistency_score", r_rob.json())
-        self.assertIn("paraphrase_results", r_rob.json())
+        rob_data = r_rob.json()
+        self.assertIn("paraphrase_consistency_score", rob_data)
+        self.assertEqual(len(rob_data["paraphrase_results"]), 5)
+        self.assertIn("generation_source", rob_data)
+
+        # Mocked Gemini test confirming LLM output passes through local trained ML pipeline
+        from unittest.mock import patch
+        from backend.services.gemini_service import gemini_lab_service
+
+        mock_rewords = [
+            {"reworded_question": "Describe how demand paging and virtual memory operate in modern OS kernels.", "variation_style": "Synonym Shift"},
+            {"reworded_question": "Clarify the operational mechanism behind virtual memory and demand paging.", "variation_style": "Mechanism Framing"},
+            {"reworded_question": "How do operating systems manage memory using virtual memory and demand paging?", "variation_style": "Interrogative Shift"},
+            {"reworded_question": "Summarize the working principles of virtual memory and demand paging.", "variation_style": "Summary Framing"},
+            {"reworded_question": "Discuss how demand paging supports virtual memory in an OS.", "variation_style": "Clause Reorder"},
+        ]
+        with patch.object(gemini_lab_service, "reword_for_robustness", return_value=(mock_rewords, None, "gemini-helium")):
+            r_rob_gem = self.client.post("/api/lab/robustness", json={
+                "question_text": "Explain virtual memory and demand paging in operating systems."
+            }, headers=self.auth_headers)
+            self.assertEqual(r_rob_gem.status_code, 200)
+            self.assertEqual(r_rob_gem.json()["generation_source"], "gemini")
+            self.assertEqual(r_rob_gem.json()["llm_model"], "gemini-helium")
+            self.assertEqual(len(r_rob_gem.json()["paraphrase_results"]), 5)
 
         r_prog = self.client.post("/api/lab/progression", json={
-            "topic": "Binary Search Trees",
+            "topic": "Binary Search Trees LabTest",
             "subject": "Data Structures & Algorithms",
-            "branch": "CSE"
+            "branch": "CSE",
+            "save_to_workspace": True,
         }, headers=self.auth_headers)
         self.assertEqual(r_prog.status_code, 200)
-        self.assertEqual(len(r_prog.json()["questions"]), 6)
+        prog_data = r_prog.json()
+        self.assertEqual(len(prog_data["questions"]), 6)
+        self.assertEqual(prog_data["saved_to_bank_count"], 6)
+        self.assertEqual(prog_data["saved_to_history_count"], 6)
 
         r_upg = self.client.post("/api/lab/upgrade", json={
             "question_text": "Define the structure and principle of an operational amplifier.",
-            "target_bloom_level": 5
+            "branch": "ECE",
+            "subject": "Analog Electronics",
+            "save_to_workspace": True,
         }, headers=self.auth_headers)
         self.assertEqual(r_upg.status_code, 200)
-        self.assertEqual(r_upg.json()["target_bloom_level"], 5)
-        self.assertIn("modified_question", r_upg.json())
+        upg_data = r_upg.json()
+        self.assertEqual(len(upg_data["upgraded_levels"]), 6)
+        self.assertEqual([u["target_bloom_level"] for u in upg_data["upgraded_levels"]], [1, 2, 3, 4, 5, 6])
+        self.assertEqual(upg_data["saved_to_bank_count"], 6)
+        self.assertEqual(upg_data["saved_to_history_count"], 6)
+        self.assertIn("modified_question", upg_data)
+
+        # Confirm Lab questions synced to Paper Studio Analyzed Questions & Question Bank
+        r_analyzed = self.client.get("/api/paper-studio/analyzed-questions", headers=self.auth_headers)
+        self.assertEqual(r_analyzed.status_code, 200)
+        src_types = {item.get("source_type") for item in r_analyzed.json().get("items", [])}
+        self.assertIn("6-Level Studio", src_types)
+        self.assertIn("Question Upgrader", src_types)
 
         r_dec = self.client.post("/api/lab/decompose", json={
             "question_text": "Explain the working principle of a transformer, derive its EMF equation, and calculate its efficiency under half-load."
@@ -432,6 +476,61 @@ class TestBackendAPI(unittest.TestCase):
         self.assertEqual(r_del.status_code, 200)
         r_gone = self.client.get(f"/api/paper-studio/documents/{doc_id}", headers=self.auth_headers)
         self.assertEqual(r_gone.status_code, 404)
+
+    def test_14_blueprint_optimiser_strict_targets(self):
+        """Verify Blueprint Optimiser strictly matches target Bloom % rather than picking sequentially."""
+        seeded_ids = []
+        pool = [
+            # Put 4 Remember (L1) items first so naive sequential selection would wrongly pick all L1!
+            ("Define threshold voltage in an NMOS transistor.", 1, 2.0, "MOSFET Basics"),
+            ("List the fabrication steps of CMOS inverters.", 1, 2.0, "CMOS Flow"),
+            ("State Moore's Law and Dennard scaling limits.", 1, 2.0, "Scaling"),
+            ("Name two sources of static power dissipation in VLSI.", 1, 2.0, "Power"),
+            # Then add Apply (L3) and Evaluate (L5) questions worth 10 marks each
+            ("Design and sketch a stick diagram for a 2-input CMOS NAND gate.", 3, 10.0, "Stick Diagram"),
+            ("Compute dynamic power dissipation for a 1.2V CMOS core at 500 MHz.", 3, 10.0, "Dynamic Power"),
+            ("Evaluate FinFET vs Planar MOSFET architectures for sub-7nm leakage control.", 5, 10.0, "FinFET"),
+            ("Justify transmission gate logic vs static CMOS for multiplexer synthesis.", 5, 10.0, "Pass Logic"),
+        ]
+        for q_text, lvl, marks, topic in pool:
+            r_c = self.client.post("/api/question-bank", json={
+                "question_text": q_text,
+                "bloom_level": lvl,
+                "branch": "ECE",
+                "subject": "VLSI Design",
+                "topic": topic,
+                "marks": marks,
+            }, headers=self.auth_headers)
+            self.assertEqual(r_c.status_code, 200)
+            seeded_ids.append(r_c.json()["id"])
+
+        r_bp = self.client.post("/api/lab/blueprint", json={
+            "blueprint_title": "VLSI Higher-Order Assessment",
+            "branch": "ECE",
+            "subject": "VLSI Design",
+            "total_marks": 40.0,
+            "total_questions": 4,
+            "target_bloom_distribution": [
+                {"bloom_level": 1, "target_percentage": 0},
+                {"bloom_level": 2, "target_percentage": 0},
+                {"bloom_level": 3, "target_percentage": 50},
+                {"bloom_level": 4, "target_percentage": 0},
+                {"bloom_level": 5, "target_percentage": 50},
+                {"bloom_level": 6, "target_percentage": 0},
+            ],
+        }, headers=self.auth_headers)
+        self.assertEqual(r_bp.status_code, 200)
+        bp = r_bp.json()
+        self.assertTrue(bp["is_feasible"])
+        self.assertEqual(bp["total_questions_selected"], 4)
+        self.assertEqual(bp["total_marks_selected"], 40.0)
+        self.assertEqual(bp["actual_bloom_counts"]["Remember"], 0)
+        self.assertEqual(bp["actual_bloom_counts"]["Apply"], 2)
+        self.assertEqual(bp["actual_bloom_counts"]["Evaluate"], 2)
+        self.assertEqual(bp["bloom_alignment_score"], 100.0)
+
+        for sid in seeded_ids:
+            self.client.delete(f"/api/question-bank/{sid}", headers=self.auth_headers)
 
 
 if __name__ == "__main__":

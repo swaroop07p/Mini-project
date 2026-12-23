@@ -86,10 +86,15 @@ export const questionBankApi = {
 
 // 5. Cognitive Intelligence Lab
 export const labApi = {
-  testRobustness: (question_text) => api.post('/lab/robustness', { question_text }).then((r) => r.data),
-  generateProgression: (payload) => api.post('/lab/progression', payload).then((r) => r.data),
-  upgradeQuestion: (payload) => api.post('/lab/upgrade', payload).then((r) => r.data),
-  decomposeQuestion: (question_text) => api.post('/lab/decompose', { question_text }).then((r) => r.data),
+  getStatus: () => api.get('/lab/status').then((r) => r.data),
+  testRobustness: (question_text) =>
+    api.post('/lab/robustness', { question_text }, { timeout: 60000 }).then((r) => r.data),
+  generateProgression: (payload) =>
+    api.post('/lab/progression', payload, { timeout: 60000 }).then((r) => r.data),
+  upgradeQuestion: (payload) =>
+    api.post('/lab/upgrade', payload, { timeout: 60000 }).then((r) => r.data),
+  decomposeQuestion: (question_text) =>
+    api.post('/lab/decompose', { question_text }, { timeout: 60000 }).then((r) => r.data),
   optimizeBlueprint: (payload) => api.post('/lab/blueprint', payload).then((r) => r.data),
   checkSimilarity: (question_text, threshold = 0.35) =>
     api.post('/lab/similarity', { question_text, threshold }).then((r) => r.data),

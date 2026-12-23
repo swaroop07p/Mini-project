@@ -113,9 +113,9 @@ export default function AnalyzedQuestionsPanel({
   };
 
   return (
-    <aside className="flex flex-col h-full bg-white dark:bg-slate-900">
+    <aside className="flex flex-col h-full bg-white dark:bg-[#0b1121]">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 shrink-0">
+      <div className="px-4 py-3 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#0e172c] flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
@@ -200,7 +200,7 @@ export default function AnalyzedQuestionsPanel({
       )}
 
       {/* Search & Filters */}
-      <div className="p-3 border-b border-slate-200 dark:border-slate-800 space-y-2 shrink-0">
+      <div className="p-3 border-b border-slate-200/80 dark:border-slate-800/80 space-y-2 shrink-0">
         <div className="relative">
           <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
           <input
@@ -209,7 +209,7 @@ export default function AnalyzedQuestionsPanel({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search analyzed questions..."
             aria-label="Search analyzed questions"
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#070b17] text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
 
@@ -218,7 +218,7 @@ export default function AnalyzedQuestionsPanel({
             aria-label="Filter by Bloom level"
             value={bloomFilter}
             onChange={(e) => setBloomFilter(e.target.value)}
-            className="flex-1 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200"
+            className="flex-1 h-7 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#080d1c] px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200"
           >
             <option value="all">All Bloom Levels</option>
             <option value="1">L1 Remember</option>
@@ -233,7 +233,7 @@ export default function AnalyzedQuestionsPanel({
             aria-label="Filter by verification status"
             value={verifiedFilter}
             onChange={(e) => setVerifiedFilter(e.target.value)}
-            className="flex-1 h-7 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200"
+            className="flex-1 h-7 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#080d1c] px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200"
           >
             <option value="all">Model + Verified</option>
             <option value="verified">Teacher-Verified Only</option>
@@ -273,7 +273,7 @@ export default function AnalyzedQuestionsPanel({
             return (
               <article
                 key={item.id}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 p-3 hover:border-brand-300 dark:hover:border-brand-700 transition-colors"
+                className="surface-muted p-3 hover:border-brand-400/60 dark:hover:border-indigo-400/50 transition-all"
               >
                 {/* Badges Header */}
                 <div className="flex items-center justify-between gap-1.5 flex-wrap mb-1.5">

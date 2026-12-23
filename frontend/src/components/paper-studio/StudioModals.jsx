@@ -61,7 +61,7 @@ function NativeDialog({ open, onClose, labelledBy, maxWidth = 'max-w-3xl', child
       ref={ref}
       closedby="any"
       aria-labelledby={labelledBy}
-      className={`w-[calc(100%-2rem)] ${maxWidth} rounded-2xl bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-800 shadow-2xl p-0 backdrop:bg-slate-900/50`}
+      className={`w-[calc(100%-2rem)] ${maxWidth} rounded-2xl bg-white dark:bg-[#0d1426] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-indigo-500/25 shadow-2xl p-0 backdrop:bg-[#030712]/70`}
     >
       {open ? children : null}
     </dialog>

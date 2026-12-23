@@ -18,9 +18,11 @@ import {
 } from 'recharts';
 import { analyticsApi, getErrorMessage } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { ChartTooltip, useChartTheme } from '../components/ChartUI';
 
 export default function ModelInsightsPage() {
   const { capabilities } = useAuth();
+  const chart = useChartTheme();
   const [insights, setInsights] = useState(null);
   const [splitView, setSplitView] = useState('test_metrics');
   const [loading, setLoading] = useState(true);
@@ -80,38 +82,34 @@ export default function ModelInsightsPage() {
   const matrix = activeEval.confusion_matrix || [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <BrainCircuit className="w-6 h-6 text-brand-600" />
-            Model Insights &amp; Domain Generalisation Observatory
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Authentic evaluation metrics loaded from saved training artifacts ({manifest.model_version || '2.0.0'}). Zero synthetic numbers.
-          </p>
+    <div className="space-y-6 animate-fadeIn">
+      <div className="page-banner flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-violet-600 flex items-center justify-center text-white shadow-glow shrink-0">
+            <BrainCircuit className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Model Insights &amp; Domain Generalisation Observatory
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Authentic evaluation metrics loaded from saved training artifacts ({manifest.model_version || '2.0.0'}). Zero synthetic numbers.
+            </p>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setSplitView('test_metrics')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-              splitView === 'test_metrics'
-                ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-            }`}
+            className={`pill-tab ${splitView === 'test_metrics' ? 'pill-tab-active' : 'pill-tab-idle'}`}
           >
             Official Test Split (n={audit?.row_counts?.test || 2636})
           </button>
           <button
             type="button"
             onClick={() => setSplitView('human_benchmark_metrics')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
-              splitView === 'human_benchmark_metrics'
-                ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-300 dark:border-slate-700'
-            }`}
+            className={`pill-tab ${splitView === 'human_benchmark_metrics' ? 'pill-tab-active' : 'pill-tab-idle'}`}
           >
             Human Benchmark (n={audit?.row_counts?.human_annotated || 739})
           </button>
@@ -142,9 +140,9 @@ export default function ModelInsightsPage() {
           { label: 'Quadratic Kappa', val: (activeEval.quadratic_weighted_kappa || 0).toFixed(4) },
           { label: 'Calibration ECE', val: (activeEval.ece || 0).toFixed(4) },
         ].map((kpi) => (
-          <div key={kpi.label} className="surface-card p-4">
-            <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">{kpi.label}</div>
-            <div className="text-xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white mt-1">
+          <div key={kpi.label} className="kpi-card p-4">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">{kpi.label}</div>
+            <div className="text-xl font-extrabold font-mono tabular-nums text-slate-900 dark:text-white mt-1.5">
               {kpi.val}
             </div>
           </div>
@@ -322,12 +320,12 @@ export default function ModelInsightsPage() {
         <div className="h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={perSubjectData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-              <XAxis dataKey="subject" angle={-25} textAnchor="end" interval={0} height={60} tick={{ fontSize: 10 }} />
-              <YAxis unit="%" tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="accuracy" name="Exact Accuracy (%)" fill="#4f46e5" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="adjacent_accuracy" name="Adjacent ±1 (%)" fill="#14b8a6" radius={[4, 4, 0, 0]} />
+              <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} vertical={false} />
+              <XAxis dataKey="subject" angle={-25} textAnchor="end" interval={0} height={60} tick={{ ...chart.axisTick, fontSize: 10 }} axisLine={chart.axisLine} tickLine={false} />
+              <YAxis unit="%" tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+              <Tooltip cursor={{ fill: chart.cursorFill }} content={<ChartTooltip suffix="%" />} />
+              <Bar dataKey="accuracy" name="Exact Accuracy" fill="#6366f1" radius={[6, 6, 2, 2]} />
+              <Bar dataKey="adjacent_accuracy" name="Adjacent ±1" fill="#14b8a6" radius={[6, 6, 2, 2]} />
             </BarChart>
           </ResponsiveContainer>
         </div>

@@ -7,12 +7,15 @@ import {
   BookMarked,
   FileText,
   FlaskConical,
+  ScrollText,
   Search,
   Sparkles,
+  TrendingUp,
 } from 'lucide-react';
 import {
   Bar,
   BarChart,
+  CartesianGrid,
   Cell,
   ResponsiveContainer,
   Tooltip,
@@ -23,9 +26,11 @@ import { analysisApi, analyticsApi, getErrorMessage } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { BLOOM_LEVELS } from '../utils/bloom';
 import { BloomBadge, StatusBadge } from '../components/BloomBadge';
+import { ChartTooltip, useChartTheme } from '../components/ChartUI';
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const chart = useChartTheme();
   const [dashboard, setDashboard] = useState(null);
   const [recentHistory, setRecentHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -60,20 +65,33 @@ export default function DashboardPage() {
   const branchEntries = Object.entries(dashboard?.branch_distribution || {});
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            Welcome back, {user?.name}
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Personal assessment overview computed exclusively from your real saved analyses and processed papers.
-          </p>
+    <div className="space-y-6 animate-fadeIn">
+      <div className="page-banner flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 via-indigo-600 to-teal-500 flex items-center justify-center text-white shadow-glow shrink-0">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Welcome back, {user?.name}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Personal assessment overview computed exclusively from your real saved analyses and processed papers.
+            </p>
+          </div>
         </div>
-        <Link to="/analyze" className="btn-primary text-xs sm:text-sm">
-          <Search className="w-4 h-4" />
-          New Question Analysis
-        </Link>
+        <div className="flex items-center gap-2">
+          {user?.role === 'teacher' && (
+            <Link to="/paper-studio" className="btn-secondary text-xs sm:text-sm">
+              <ScrollText className="w-4 h-4 text-brand-600 dark:text-indigo-400" />
+              Open Paper Studio
+            </Link>
+          )}
+          <Link to="/analyze" className="btn-primary text-xs sm:text-sm">
+            <Search className="w-4 h-4" />
+            New Question Analysis
+          </Link>
+        </div>
       </div>
 
       {error && (
@@ -84,9 +102,14 @@ export default function DashboardPage() {
 
       {/* Account Metrics Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="surface-card p-5 space-y-1">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Questions Analyzed
+        <div className="kpi-card space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Questions Analyzed
+            </span>
+            <span className="p-2 rounded-xl bg-brand-50 dark:bg-indigo-500/15 text-brand-600 dark:text-indigo-300">
+              <Search className="w-4 h-4" />
+            </span>
           </div>
           <div className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
             {loading ? '—' : dashboard?.total_questions_analyzed ?? 0}
@@ -96,9 +119,14 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="surface-card p-5 space-y-1">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Papers Processed
+        <div className="kpi-card space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Papers Processed
+            </span>
+            <span className="p-2 rounded-xl bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-300">
+              <FileText className="w-4 h-4" />
+            </span>
           </div>
           <div className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
             {loading ? '—' : dashboard?.papers_processed ?? 0}
@@ -108,9 +136,14 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="surface-card p-5 space-y-1">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Items Needing Review
+        <div className="kpi-card space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Items Needing Review
+            </span>
+            <span className="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300">
+              <AlertTriangle className="w-4 h-4" />
+            </span>
           </div>
           <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">
             {loading ? '—' : dashboard?.pending_review_count ?? 0}
@@ -120,44 +153,52 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <div className="surface-card p-5 space-y-1">
-          <div className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Global Model Benchmark
+        <div className="kpi-card space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Global Model Benchmark
+            </span>
+            <span className="p-2 rounded-xl bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-300">
+              <TrendingUp className="w-4 h-4" />
+            </span>
           </div>
-          <div className="text-xl font-extrabold text-brand-600 dark:text-brand-400 tabular-nums mt-1">
+          <div className="text-xl font-extrabold text-brand-600 dark:text-indigo-300 tabular-nums pt-1">
             {loading
               ? '—'
               : `${((dashboard?.model_evaluation_metrics?.test_accuracy || 0) * 100).toFixed(1)}% Test · ${((dashboard?.model_evaluation_metrics?.adjacent_accuracy || 0) * 100).toFixed(1)}% Adj`}
           </div>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
             {dashboard?.model_evaluation_metrics?.selected_model || 'Soft_Voting_Ensemble'} (separate from account data)
           </p>
         </div>
       </div>
 
       {/* Quick Actions */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className={`grid grid-cols-1 sm:grid-cols-2 ${user?.role === 'teacher' ? 'lg:grid-cols-5' : 'lg:grid-cols-4'} gap-3`}>
         {[
-          { to: '/analyze', title: 'Single Question', desc: 'Analyze text & explainability', icon: Search },
-          { to: '/paper-analyzer', title: 'Upload CSV / PDF Paper', desc: 'Drag & drop batch or exam paper', icon: FileText },
-          { to: '/lab', title: 'Cognitive Lab', desc: 'Robustness, Upgrader & Blueprint', icon: FlaskConical },
-          { to: '/question-bank', title: 'Question Bank', desc: 'Manage curated course items', icon: BookMarked },
+          { to: '/analyze', title: 'Single Question', desc: 'Analyze text & explainability', icon: Search, tint: 'from-indigo-500 to-brand-600' },
+          { to: '/paper-analyzer', title: 'Upload CSV / PDF', desc: 'Drag & drop batch or exam paper', icon: FileText, tint: 'from-teal-500 to-emerald-600' },
+          ...(user?.role === 'teacher'
+            ? [{ to: '/paper-studio', title: 'Paper Studio', desc: 'Draft A4 question papers live', icon: ScrollText, tint: 'from-violet-500 to-indigo-600' }]
+            : []),
+          { to: '/lab', title: 'Cognitive Lab', desc: 'Robustness, Upgrader & Blueprint', icon: FlaskConical, tint: 'from-amber-500 to-orange-600' },
+          { to: '/question-bank', title: 'Question Bank', desc: 'Manage curated course items', icon: BookMarked, tint: 'from-sky-500 to-blue-600' },
         ].map((item) => (
           <Link
             key={item.to}
             to={item.to}
-            className="surface-card p-4 hover:border-brand-300 dark:hover:border-brand-700 transition-all group flex items-center justify-between gap-3"
+            className="surface-card p-4 hover:border-brand-400/60 dark:hover:border-indigo-400/40 hover:-translate-y-0.5 transition-all group flex items-center justify-between gap-3"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2.5 rounded-xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 shrink-0">
-                <item.icon className="w-5 h-5" aria-hidden="true" />
+              <div className={`p-2.5 rounded-xl bg-gradient-to-br ${item.tint} text-white shadow-sm shrink-0`}>
+                <item.icon className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-bold text-slate-900 dark:text-white truncate">{item.title}</div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{item.desc}</div>
               </div>
             </div>
-            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 transition-colors shrink-0" />
+            <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-brand-600 dark:group-hover:text-indigo-300 group-hover:translate-x-0.5 transition-all shrink-0" />
           </Link>
         ))}
       </div>
@@ -195,16 +236,14 @@ export default function DashboardPage() {
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={bloomChartData} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} vertical={false} />
+                  <XAxis dataKey="name" tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                  <YAxis allowDecimals={false} tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
                   <Tooltip
-                    contentStyle={{
-                      borderRadius: '12px',
-                      border: '1px solid #cbd5e1',
-                      fontSize: '12px',
-                    }}
+                    cursor={{ fill: chart.cursorFill }}
+                    content={<ChartTooltip />}
                   />
-                  <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                  <Bar dataKey="count" name="Questions" radius={[8, 8, 2, 2]}>
                     {bloomChartData.map((entry) => (
                       <Cell key={entry.name} fill={entry.color} />
                     ))}
@@ -239,9 +278,9 @@ export default function DashboardPage() {
                         {count} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                    <div className="h-2 rounded-full bg-slate-100 dark:bg-[#080d1a] border border-slate-200/40 dark:border-slate-800 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-brand-600"
+                        className="h-full rounded-full bg-gradient-to-r from-brand-600 to-teal-400"
                         style={{ width: `${Math.max(4, pct)}%` }}
                       />
                     </div>

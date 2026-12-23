@@ -100,15 +100,20 @@ export default function SingleAnalyzerPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            Single Question Analyzer
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Full Bloom classification, engineering course/topic detection, quality audit, question bank saving, and correction submission.
-          </p>
+    <div className="space-y-6 animate-fadeIn">
+      <div className="page-banner flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-500 flex items-center justify-center text-white shadow-glow shrink-0">
+            <Search className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Single Question Analyzer
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Full Bloom classification, engineering course/topic detection, quality audit, question bank saving, and correction submission.
+            </p>
+          </div>
         </div>
 
         {(questionText || result) && (

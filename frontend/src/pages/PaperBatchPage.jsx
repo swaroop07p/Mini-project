@@ -16,6 +16,7 @@ import {
 import {
   Bar,
   BarChart,
+  CartesianGrid,
   Cell,
   ResponsiveContainer,
   Tooltip,
@@ -27,8 +28,10 @@ import { useWorkspaceState } from '../contexts/WorkspaceStateContext';
 import { parseCsvPreview } from '../utils/csvParser';
 import { BLOOM_LEVELS } from '../utils/bloom';
 import { BloomBadge, StatusBadge } from '../components/BloomBadge';
+import { ChartTooltip, useChartTheme } from '../components/ChartUI';
 
 export default function PaperBatchPage() {
+  const chart = useChartTheme();
   const { batchPaperState, setBatchPaperState, resetBatchPaperState } = useWorkspaceState();
   const {
     fileName,
@@ -300,15 +303,20 @@ export default function PaperBatchPage() {
   const hasAnyFileOrResult = Boolean(fileName || parsedCsv || pdfExtraction || analysisResult);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            Paper &amp; Batch Question Analyzer
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-            Unified workspace for CSV collections and PDF exam papers — drag &amp; drop any file, map columns or review extracted questions, analyze, and export reports.
-          </p>
+    <div className="space-y-6 animate-fadeIn">
+      <div className="page-banner flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-500 to-brand-600 flex items-center justify-center text-white shadow-glow-teal shrink-0">
+            <UploadCloud className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Paper &amp; Batch Question Analyzer
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+              Unified workspace for CSV collections and PDF exam papers — drag &amp; drop any file, map columns or review extracted questions, analyze, and export reports.
+            </p>
+          </div>
         </div>
 
         {hasAnyFileOrResult && (
@@ -340,14 +348,14 @@ export default function PaperBatchPage() {
           role="button"
           tabIndex={0}
           aria-label="Drag and drop a CSV or PDF question paper here, or press Enter to browse files"
-          className={`flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-8 sm:p-10 cursor-pointer transition-all text-center select-none ${
+          className={`bg-dot-grid flex flex-col items-center justify-center border-2 border-dashed rounded-2xl p-8 sm:p-11 cursor-pointer transition-all text-center select-none ${
             isDragging
-              ? 'border-brand-500 bg-brand-50/80 dark:bg-brand-950/40 scale-[1.01] shadow-soft'
-              : 'border-slate-300 dark:border-slate-700 hover:border-brand-500 hover:bg-brand-50/30 dark:hover:bg-brand-950/20'
+              ? 'border-brand-500 bg-brand-50/80 dark:bg-indigo-500/15 scale-[1.01] shadow-glow'
+              : 'border-slate-300 dark:border-slate-700/80 hover:border-brand-500 dark:hover:border-indigo-400 hover:bg-brand-50/30 dark:hover:bg-indigo-500/10'
           }`}
         >
-          <div className="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-950/60 text-brand-600 dark:text-brand-400 flex items-center justify-center mb-3">
-            <UploadCloud className="w-6 h-6" aria-hidden="true" />
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-500/15 to-teal-500/15 border border-brand-200/70 dark:border-indigo-400/30 text-brand-600 dark:text-indigo-300 flex items-center justify-center mb-3 shadow-sm">
+            <UploadCloud className="w-7 h-7" aria-hidden="true" />
           </div>
 
           <span className="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100">
@@ -681,10 +689,11 @@ export default function PaperBatchPage() {
               <div className="h-56">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={bloomChartData}>
-                    <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                    <Tooltip />
-                    <Bar dataKey="count" radius={[6, 6, 0, 0]}>
+                    <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} vertical={false} />
+                    <XAxis dataKey="name" tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                    <Tooltip cursor={{ fill: chart.cursorFill }} content={<ChartTooltip />} />
+                    <Bar dataKey="count" name="Questions" radius={[8, 8, 2, 2]}>
                       {bloomChartData.map((e) => (
                         <Cell key={e.name} fill={e.color} />
                       ))}
@@ -702,10 +711,11 @@ export default function PaperBatchPage() {
                 <div className="h-56">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={bloomChartData}>
-                      <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                      <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Bar dataKey="marks" radius={[6, 6, 0, 0]}>
+                      <CartesianGrid strokeDasharray="3 3" stroke={chart.gridStroke} vertical={false} />
+                      <XAxis dataKey="name" tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                      <YAxis tick={chart.axisTick} axisLine={chart.axisLine} tickLine={false} />
+                      <Tooltip cursor={{ fill: chart.cursorFill }} content={<ChartTooltip suffix=" Marks" />} />
+                      <Bar dataKey="marks" name="Total Marks" radius={[8, 8, 2, 2]}>
                         {bloomChartData.map((e) => (
                           <Cell key={e.name} fill={e.color} />
                         ))}

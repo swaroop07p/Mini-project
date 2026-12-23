@@ -99,7 +99,7 @@ export default function StudioToolbar({
         role="toolbar"
         aria-label="Vertical question paper editor tools"
         aria-orientation="vertical"
-        className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm space-y-3"
+        className="surface-card p-3 space-y-3"
       >
         {/* Dock Switch + Undo/Redo */}
         <div className="flex items-center justify-between gap-1 pb-2 border-b border-slate-200 dark:border-slate-800">
@@ -442,7 +442,7 @@ export default function StudioToolbar({
     <div
       role="toolbar"
       aria-label="Question paper formatting toolbar"
-      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-1.5 flex items-center flex-wrap gap-1 shadow-sm"
+      className="bg-slate-50/90 dark:bg-[#0b1121]/90 border border-slate-200/80 dark:border-slate-800/80 rounded-xl px-2.5 py-1.5 flex items-center flex-wrap gap-1 shadow-sm"
     >
       {/* Undo / Redo */}
       <div className="flex items-center gap-0.5">

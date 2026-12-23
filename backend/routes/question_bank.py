@@ -1,6 +1,6 @@
 """
 backend/routes/question_bank.py - Question Bank Management Routes.
-Conforming to prompt.md Section 12.12 and 15.5.
+Conforming to prompt.md Section 12.12 and 15.5, synced with MongoDB Atlas.
 """
 from fastapi import APIRouter, HTTPException, status, Depends
 from typing import Optional, List
@@ -12,6 +12,7 @@ from ml.lexicon import BLOOM_LEVEL_MAP
 
 router = APIRouter(prefix="/question-bank", tags=["Question Bank"])
 
+
 @router.get("", response_model=List[QuestionBankItem])
 def list_questions(
     branch: Optional[str] = None,
@@ -20,13 +21,28 @@ def list_questions(
     current_user: dict = Depends(get_current_user)
 ):
     """Lists saved questions in user's question bank with optional filtering."""
+    uid = current_user["user_id"]
+    if db_manager.is_connected and db_manager.db is not None:
+        try:
+            query: dict = {"user_id": uid}
+            if bloom_level is not None:
+                query["bloom_level"] = int(bloom_level)
+            cursor = db_manager.db.question_banks.find(query).sort("created_at", -1)
+            for doc in cursor:
+                doc.pop("_id", None)
+                if doc.get("id"):
+                    db_manager.in_memory.question_banks[doc["id"]] = doc
+        except Exception as e:
+            print(f"[DB] MongoDB question_banks query warning: {e}")
+
     items = db_manager.in_memory.list_question_bank(
-        user_id=current_user["user_id"],
+        user_id=uid,
         branch=branch,
         subject=subject,
         bloom_level=bloom_level
     )
     return [QuestionBankItem(**i) for i in items]
+
 
 @router.post("", response_model=QuestionBankItem)
 def create_question(
@@ -71,7 +87,14 @@ def create_question(
     qid = db_manager.in_memory.insert_question_bank(q_doc)
     q_doc["id"] = qid
 
+    if db_manager.is_connected and db_manager.db is not None:
+        try:
+            db_manager.db.question_banks.insert_one(q_doc.copy())
+        except Exception as e:
+            print(f"[DB] MongoDB question_banks insert error: {e}")
+
     return QuestionBankItem(**q_doc)
+
 
 @router.delete("/{question_id}")
 def delete_question(
@@ -79,11 +102,20 @@ def delete_question(
     current_user: dict = Depends(get_current_user)
 ):
     """Deletes a question from the question bank."""
-    deleted = db_manager.in_memory.delete_question_bank(
+    uid = current_user["user_id"]
+    deleted_mem = db_manager.in_memory.delete_question_bank(
         qid=question_id,
-        user_id=current_user["user_id"]
+        user_id=uid
     )
-    if not deleted:
+    deleted_mongo = False
+    if db_manager.is_connected and db_manager.db is not None:
+        try:
+            res = db_manager.db.question_banks.delete_one({"id": question_id, "user_id": uid})
+            deleted_mongo = res.deleted_count > 0
+        except Exception as e:
+            print(f"[DB] MongoDB question_banks delete error: {e}")
+
+    if not deleted_mem and not deleted_mongo:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Question not found or access denied."

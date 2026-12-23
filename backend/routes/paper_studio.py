@@ -403,12 +403,19 @@ def get_synchronized_analyzed_questions(
             "timestamp": timestamp_val,
         })
 
+    _source_labels = {
+        "single": "Single Analysis",
+        "lab_progression": "6-Level Studio",
+        "lab_upgrader": "Question Upgrader",
+    }
+
     for a in singles:
+        src_key = str(a.get("source") or "single")
         _build_entry(
             item_id=a.get("id", str(uuid.uuid4())),
             q_text=a.get("question_text", ""),
             pred=a,
-            source_label="Single Analysis",
+            source_label=_source_labels.get(src_key, "Single Analysis"),
             marks_val=a.get("marks"),
             timestamp_val=a.get("timestamp", ""),
         )

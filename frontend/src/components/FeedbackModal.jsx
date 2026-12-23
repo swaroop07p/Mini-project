@@ -38,12 +38,12 @@ export default function FeedbackModal({ analysis, onClose, onSubmitted }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#030712]/70 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="feedback-modal-title"
     >
-      <div className="surface-card w-full max-w-lg p-6 space-y-5 relative animate-fadeIn">
+      <div className="surface-card w-full max-w-lg p-6 space-y-5 relative animate-fadeIn border-slate-200/90 dark:border-indigo-500/25 shadow-2xl">
         <button
           type="button"
           onClick={onClose}

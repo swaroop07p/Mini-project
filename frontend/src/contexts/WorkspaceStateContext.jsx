@@ -42,7 +42,8 @@ const INITIAL_LAB_STATE = {
   progSubject: 'Data Structures & Algorithms',
   progResult: null,
   upgQuestion: 'Define an operational amplifier.',
-  upgTarget: 5,
+  upgBranch: '',
+  upgSubject: '',
   upgResult: null,
   decQuestion:
     'Explain the working principle of a transformer, derive its EMF equation, and calculate its efficiency under half-load.',
@@ -52,6 +53,7 @@ const INITIAL_LAB_STATE = {
   bpSubject: 'Data Structures & Algorithms',
   bpTotalMarks: 50,
   bpTotalQs: 5,
+  bpTargets: { 1: 15, 2: 20, 3: 25, 4: 20, 5: 10, 6: 10 },
   bpResult: null,
   simQuestion: '',
   simResult: null,

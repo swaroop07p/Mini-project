@@ -1,11 +1,24 @@
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, Sparkles, UserPlus } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  BookOpen,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  Moon,
+  Sparkles,
+  Sun,
+  UserPlus,
+} from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { getErrorMessage } from '../services/api';
 
 export default function SignupPage() {
   const { signup } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [name, setName] = useState('');
@@ -52,18 +65,36 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-slate-50 dark:bg-slate-950">
-      <div className="surface-card w-full max-w-md p-6 sm:p-8 space-y-6">
+    <div className="min-h-screen flex flex-col justify-center items-center p-4 app-canvas-backdrop bg-dot-grid relative overflow-hidden">
+      <div className="w-full max-w-md flex items-center justify-between mb-4">
+        <Link to="/" className="btn-ghost text-xs">
+          <ArrowLeft className="w-3.5 h-3.5" />
+          Back to Home
+        </Link>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white/80 dark:bg-[#111930] text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm"
+        >
+          {theme === 'dark' ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-brand-600" />}
+          <span>{theme === 'dark' ? 'Light' : 'Dark'}</span>
+        </button>
+      </div>
+
+      <div className="surface-card w-full max-w-md p-6 sm:p-8 space-y-5 border-slate-200/90 dark:border-indigo-500/20">
         <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center gap-2 text-brand-600 dark:text-brand-400 font-bold text-sm">
-            <Sparkles className="w-5 h-5" aria-hidden="true" />
-            <span>Question Intelligence System</span>
+          <Link
+            to="/"
+            className="mx-auto w-12 h-12 rounded-2xl bg-gradient-to-br from-brand-600 via-indigo-600 to-teal-500 flex items-center justify-center text-white shadow-glow"
+          >
+            <Sparkles className="w-6 h-6" aria-hidden="true" />
           </Link>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
             Create your account
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Start analysing question papers, engineering courses, and assessment balance.
+            Start analysing question papers, engineering courses, and cognitive balance.
           </p>
         </div>
 
@@ -74,6 +105,58 @@ export default function SignupPage() {
               <span>{error}</span>
             </div>
           )}
+
+          {/* Visual Role Selector Cards */}
+          <div>
+            <span className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+              Select Account Role *
+            </span>
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setRole('teacher')}
+                className={`p-3 rounded-xl border text-left transition-all ${
+                  role === 'teacher'
+                    ? 'border-brand-500 bg-brand-50/70 dark:bg-indigo-500/15 dark:border-indigo-400 shadow-sm'
+                    : 'border-slate-200 dark:border-slate-700/75 bg-white dark:bg-[#0d1529] opacity-80 hover:opacity-100'
+                }`}
+              >
+                <GraduationCap
+                  className={`w-4 h-4 mb-1 ${
+                    role === 'teacher' ? 'text-brand-600 dark:text-indigo-300' : 'text-slate-400'
+                  }`}
+                />
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Teacher / Faculty
+                </div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Includes Paper Studio &amp; Review
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRole('student')}
+                className={`p-3 rounded-xl border text-left transition-all ${
+                  role === 'student'
+                    ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-500/15 dark:border-teal-400 shadow-sm'
+                    : 'border-slate-200 dark:border-slate-700/75 bg-white dark:bg-[#0d1529] opacity-80 hover:opacity-100'
+                }`}
+              >
+                <BookOpen
+                  className={`w-4 h-4 mb-1 ${
+                    role === 'student' ? 'text-teal-600 dark:text-teal-300' : 'text-slate-400'
+                  }`}
+                />
+                <div className="text-xs font-bold text-slate-900 dark:text-white">
+                  Student / Learner
+                </div>
+                <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  Analyzers, Bank &amp; Lab
+                </div>
+              </button>
+            </div>
+          </div>
 
           <div>
             <label htmlFor="signup-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
@@ -114,22 +197,6 @@ export default function SignupPage() {
           </div>
 
           <div>
-            <label htmlFor="signup-role" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-              Academic Role
-            </label>
-            <select
-              id="signup-role"
-              value={role}
-              onChange={(e) => setRole(e.target.value)}
-              className="input-field"
-            >
-              <option value="teacher">Teacher / Lecturer (Includes Review Capability)</option>
-              {/* <option value="user">Registered User / Coordinator</option> */}
-              <option value="student">Student</option>
-            </select>
-          </div>
-
-          <div>
             <label htmlFor="signup-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
               Password * (min. 6 characters)
             </label>
@@ -163,14 +230,14 @@ export default function SignupPage() {
                   {[1, 2, 3, 4].map((step) => (
                     <div
                       key={step}
-                      className={`rounded-full ${
-                        strength.score >= step ? strength.color : 'bg-slate-200 dark:bg-slate-700'
+                      className={`rounded-full transition-colors ${
+                        strength.score >= step ? strength.color : 'bg-slate-200 dark:bg-slate-800'
                       }`}
                     />
                   ))}
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Password strength: <span className="font-semibold">{strength.label}</span>
+                  Password strength: <span className="font-semibold text-slate-700 dark:text-slate-200">{strength.label}</span>
                 </p>
               </div>
             )}
@@ -199,9 +266,9 @@ export default function SignupPage() {
           </button>
         </form>
 
-        <div className="text-center pt-2 border-t border-slate-200/80 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+        <div className="text-center pt-2 border-t border-slate-200/80 dark:border-slate-800/80 text-xs text-slate-500 dark:text-slate-400">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+          <Link to="/login" className="font-semibold text-brand-600 dark:text-indigo-400 hover:underline">
             Sign in
           </Link>
         </div>

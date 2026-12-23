@@ -81,19 +81,19 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950">
-      {/* Adaptive Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md">
+    <div className="min-h-screen flex flex-col app-canvas-backdrop">
+      {/* Adaptive Frosted Top Navigation */}
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#080d1c]/80 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 to-teal-500 flex items-center justify-center text-white shadow-sm">
+          <Link to="/" className="flex items-center gap-2.5 group">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 via-indigo-600 to-teal-500 flex items-center justify-center text-white shadow-glow">
               <Sparkles className="w-5 h-5" aria-hidden="true" />
             </div>
             <div>
               <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
                 Question Intelligence System
               </span>
-              <span className="hidden md:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span className="hidden md:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#131d33] border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-indigo-300">
                 v{capabilities?.version || '2.0.0'}
               </span>
             </div>
@@ -119,9 +119,9 @@ export default function HomePage() {
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="p-2 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white/80 dark:bg-[#111930] text-slate-700 dark:text-slate-200 hover:border-brand-400 dark:hover:border-indigo-400/50 transition-all text-xs font-semibold"
             >
-              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-brand-600" />}
             </button>
 
             {isAuthenticated ? (
@@ -145,16 +145,16 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* Hero & Live Public Analyzer */}
-        <section id="analyzer" className="relative py-10 sm:py-14 px-4 sm:px-6 overflow-hidden">
-          <div className="max-w-6xl mx-auto space-y-8">
+        <section id="analyzer" className="relative py-10 sm:py-14 px-4 sm:px-6 overflow-hidden bg-dot-grid">
+          <div className="max-w-6xl mx-auto space-y-8 relative">
             <div className="text-center max-w-3xl mx-auto space-y-4">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand-50 dark:bg-brand-950/60 border border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300 text-xs font-semibold">
-                <BrainCircuit className="w-4 h-4" aria-hidden="true" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50/90 dark:bg-indigo-500/15 border border-brand-200/80 dark:border-indigo-400/30 text-brand-700 dark:text-indigo-200 text-xs font-bold shadow-sm">
+                <BrainCircuit className="w-4 h-4 text-brand-600 dark:text-indigo-400" aria-hidden="true" />
                 <span>CogBench-Trained · Engineering Academics Ready · Zero External LLM Dependency</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+              <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
                 Beyond Bloom Classification:{' '}
-                <span className="bg-gradient-to-r from-brand-600 to-teal-500 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-r from-brand-600 via-indigo-500 to-teal-400 bg-clip-text text-transparent">
                   Explainable Question Intelligence
                 </span>
               </h1>
@@ -165,7 +165,7 @@ export default function HomePage() {
             </div>
 
             {/* Guest Single-Question Analyzer Card */}
-            <div className="surface-card p-5 sm:p-7 space-y-5 shadow-soft">
+            <div className="surface-card p-5 sm:p-7 space-y-5 border-brand-200/50 dark:border-indigo-500/25 shadow-soft">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
@@ -303,7 +303,7 @@ export default function HomePage() {
         </section>
 
         {/* How It Works */}
-        <section id="how-it-works" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/50">
+        <section id="how-it-works" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#090f20]/70">
           <div className="max-w-6xl mx-auto space-y-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -341,12 +341,14 @@ export default function HomePage() {
                   icon: GraduationCap,
                 },
               ].map((item) => (
-                <div key={item.step} className="surface-card p-5 space-y-3">
+                <div key={item.step} className="kpi-card space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-bold text-brand-600 dark:text-brand-400">
+                    <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-50 dark:bg-indigo-500/15 text-brand-700 dark:text-indigo-300 border border-brand-200/60 dark:border-indigo-500/30">
                       STEP {item.step}
                     </span>
-                    <item.icon className="w-5 h-5 text-slate-400" aria-hidden="true" />
+                    <div className="p-2 rounded-xl bg-slate-100 dark:bg-[#131d33] text-brand-600 dark:text-indigo-400">
+                      <item.icon className="w-4 h-4" aria-hidden="true" />
+                    </div>
                   </div>
                   <h3 className="font-bold text-slate-900 dark:text-white text-sm">{item.title}</h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{item.desc}</p>
@@ -357,7 +359,7 @@ export default function HomePage() {
         </section>
 
         {/* Six Bloom Levels */}
-        <section id="bloom-framework" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800">
+        <section id="bloom-framework" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800/80">
           <div className="max-w-6xl mx-auto space-y-6">
             <div>
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -370,19 +372,22 @@ export default function HomePage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {BLOOM_LEVELS.map((b) => (
-                <div key={b.level} className="surface-card p-5 space-y-2.5">
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="inline-flex items-center gap-2 text-xs font-bold px-2.5 py-1 rounded-full text-white"
-                      style={{ backgroundColor: b.color }}
-                    >
-                      Level {b.level} · {b.name}
-                    </span>
+                <div key={b.level} className="surface-card overflow-hidden hover:-translate-y-0.5 transition-all">
+                  <div className="h-1 w-full" style={{ backgroundColor: b.color }} />
+                  <div className="p-5 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <span
+                        className="inline-flex items-center gap-2 text-xs font-bold px-2.5 py-1 rounded-full text-white shadow-sm"
+                        style={{ backgroundColor: b.color }}
+                      >
+                        Level {b.level} · {b.name}
+                      </span>
+                    </div>
+                    <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">{b.operation}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 italic">
+                      Example: &ldquo;{b.example}&rdquo;
+                    </p>
                   </div>
-                  <p className="text-xs font-medium text-slate-700 dark:text-slate-200">{b.operation}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 italic">
-                    Example: &ldquo;{b.example}&rdquo;
-                  </p>
                 </div>
               ))}
             </div>
@@ -390,7 +395,7 @@ export default function HomePage() {
         </section>
 
         {/* Supported Domains & Educator Tools */}
-        <section id="domains" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800 bg-white dark:bg-slate-900/50">
+        <section id="domains" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#090f20]/70">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
             <div className="space-y-4">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -453,7 +458,7 @@ export default function HomePage() {
       </main>
 
       {/* Attribution & Limitations Footer (prompt.md Section 7.5 & 25.1) */}
-      <footer className="border-t border-slate-200/80 dark:border-slate-800 py-8 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-950">
+      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 py-8 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-[#050811]">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="font-semibold text-slate-700 dark:text-slate-300">

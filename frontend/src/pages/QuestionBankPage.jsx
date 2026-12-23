@@ -110,16 +110,20 @@ export default function QuestionBankPage() {
   });
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <BookMarked className="w-6 h-6 text-brand-600" />
-            Curated Question Bank
-          </h1>
+    <div className="space-y-6 animate-fadeIn">
+      <div className="page-banner flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-glow shrink-0">
+            <BookMarked className="w-5 h-5" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Curated Question Bank
+            </h1>
           <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
             Store, tag, and organize engineering questions for Assessment Blueprint Optimisation and paper reuse.
           </p>
+          </div>
         </div>
 
         <button

@@ -19,17 +19,24 @@ export function TeacherStudioNavItem({ onNavigate, collapsed = false }) {
       title={collapsed ? 'Paper Studio' : undefined}
       aria-label="Paper Studio"
       className={({ isActive }) =>
-        `flex items-center rounded-xl text-sm font-medium transition-all ${
+        `relative flex items-center rounded-xl text-sm font-medium transition-all duration-150 ${
           collapsed ? 'justify-center px-2 py-2.5' : 'gap-3 px-3.5 py-2.5'
         } ${
           isActive
-            ? 'bg-brand-50 text-brand-700 dark:bg-brand-950/60 dark:text-brand-300 font-semibold shadow-sm border border-brand-200/70 dark:border-brand-800/70'
-            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-slate-100'
+            ? 'bg-gradient-to-r from-brand-500/12 to-indigo-500/5 text-brand-700 dark:from-indigo-500/20 dark:to-cyan-500/10 dark:text-indigo-200 font-semibold border border-brand-300/60 dark:border-indigo-400/30 shadow-sm'
+            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/90 dark:hover:bg-slate-800/55 hover:text-slate-900 dark:hover:text-slate-100 border border-transparent'
         }`
       }
     >
-      <ScrollText className="w-4 h-4 shrink-0" aria-hidden="true" />
-      {!collapsed && <span className="truncate">Paper Studio</span>}
+      {({ isActive }) => (
+        <>
+          {isActive && !collapsed && (
+            <span className="w-1 h-5 rounded-full bg-gradient-to-b from-brand-500 to-teal-400 shrink-0" />
+          )}
+          <ScrollText className="w-4 h-4 shrink-0" aria-hidden="true" />
+          {!collapsed && <span className="truncate">Paper Studio</span>}
+        </>
+      )}
     </NavLink>
   );
 }
