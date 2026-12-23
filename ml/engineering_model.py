@@ -172,6 +172,30 @@ class EngineeringClassifier:
             ("clf", LogisticRegression(C=3.5, class_weight="balanced", max_iter=1500, random_state=42)),
         ])
         self.subject_pipeline.fit(all_texts, all_subjects)
+        self._train_per_subject_topic_models()
+
+    def _train_per_subject_topic_models(self):
+        """Trains a dedicated per-subject LogisticRegression topic classifier."""
+        self.subject_topic_models = {}
+        if not os.path.exists(self.dataset_path):
+            return
+        df = pd.read_csv(self.dataset_path)
+        for subj_name, s_prof in self.subject_profiles.items():
+            sub_df = df[df["subject"] == subj_name]
+            texts = list(sub_df["question_text"].astype(str))
+            labels = list(sub_df["topic"].astype(str))
+            for t in s_prof.get("topics", []):
+                if (subj_name, t) in self.topic_profiles:
+                    texts.append(self.topic_profiles[(subj_name, t)]["text"])
+                    labels.append(t)
+            if len(set(labels)) < 2:
+                continue
+            pipe = Pipeline([
+                ("tfidf", TfidfVectorizer(preprocessor=clean_question_text, ngram_range=(1, 2), sublinear_tf=True)),
+                ("lr", LogisticRegression(C=2.0, class_weight="balanced", max_iter=500, random_state=42)),
+            ])
+            pipe.fit(texts, labels)
+            self.subject_topic_models[subj_name] = pipe
 
     @staticmethod
     def _keyword_hit_score(text_lower: str, keywords: list[str]) -> float:
@@ -295,14 +319,18 @@ class EngineeringClassifier:
         branch_full_name = ENGINEERING_TAXONOMY.get(active_branch, {}).get("name", active_branch)
         branch_conf = float(max(branch_prob_map.get(active_branch, 0.0), subj_conf * 0.92))
 
-        # Topic Prediction strictly within active_subject using topic_keywords + topic TF-IDF
+        # Topic Prediction strictly within active_subject (per-subject ML + keyword/TF-IDF blend)
         subject_topics = self.subject_profiles.get(active_subject, {}).get("topics", [])
         t_q_vec = self.topic_vectorizer.transform([cleaned])
         t_sim_all = (self.topic_tfidf_matrix * t_q_vec.T).toarray().flatten()
 
-        best_topic = subject_topics[0] if subject_topics else "General Topic"
-        best_topic_score = -1.0
+        ml_topic_probs = {}
+        t_model = getattr(self, "subject_topic_models", {}).get(active_subject)
+        if t_model is not None:
+            probs = t_model.predict_proba([cleaned])[0]
+            ml_topic_probs = {cls: float(p) for cls, p in zip(t_model.classes_, probs)}
 
+        topic_scored = []
         for topic in subject_topics:
             prof = self.topic_profiles.get((active_subject, topic))
             if not prof:
@@ -310,16 +338,17 @@ class EngineeringClassifier:
             t_idx = self.topic_keys_list.index((active_subject, topic))
             t_sim = float(t_sim_all[t_idx])
             t_kw = self._keyword_hit_score(cleaned_lower, prof["keywords"])
-
-            # Topic name words overlap
             t_words = [w.lower() for w in re.findall(r'\b\w+\b', topic) if len(w) > 2]
             name_overlap = sum(1 for w in t_words if w in cleaned_lower) / max(len(t_words), 1)
 
-            total_t_score = 0.50 * t_kw + 0.30 * min(t_sim * 2.5, 1.0) + 0.20 * name_overlap
-            if total_t_score > best_topic_score:
-                best_topic_score = total_t_score
-                best_topic = topic
+            heur_score = 0.50 * t_kw + 0.30 * min(t_sim * 2.5, 1.0) + 0.20 * name_overlap
+            ml_p = ml_topic_probs.get(topic, 0.0)
+            combined = (0.65 * ml_p + 0.35 * heur_score) if ml_topic_probs else heur_score
+            topic_scored.append((topic, combined, ml_p))
 
+        topic_scored.sort(key=lambda x: x[1], reverse=True)
+        best_topic = topic_scored[0][0] if topic_scored else (subject_topics[0] if subject_topics else "General Topic")
+        best_topic_score = topic_scored[0][1] if topic_scored else 0.0
         topic_conf = float(min(max(0.50 + best_topic_score * 0.55, 0.45), 0.98))
 
         return {
@@ -335,5 +364,9 @@ class EngineeringClassifier:
             ],
             "topic": best_topic,
             "topic_confidence": topic_conf,
+            "topic_candidates": [
+                {"topic": t, "probability": round(float(mp if ml_topic_probs else sc), 4)}
+                for t, sc, mp in topic_scored[:3]
+            ],
             "is_engineering": True,
         }
