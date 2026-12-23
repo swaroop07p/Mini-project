@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { labApi, publicApi, questionBankApi } from '../services/api';
+import AuroraButton from '../components/AuroraButton';
 import { useWorkspaceState } from '../contexts/WorkspaceStateContext';
 import { BloomBadge } from '../components/BloomBadge';
 import { BLOOM_LEVELS } from '../utils/bloom';
@@ -24,6 +24,7 @@ import {
   Cpu,
   Wand2,
   SlidersHorizontal,
+  Eraser,
 } from 'lucide-react';
 
 const TABS = [
@@ -199,7 +200,7 @@ function SearchableSelect({
           id={listboxId}
           role="listbox"
           aria-label={`${label} options`}
-          className="absolute z-40 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0d152a] shadow-xl py-1.5 text-sm"
+          className="absolute z-40 mt-1.5 w-full max-h-64 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#242b3a] shadow-xl py-1.5 text-sm"
         >
           {filtered.length === 0 ? (
             <li className="px-3.5 py-2.5 text-xs text-slate-500 dark:text-slate-400">
@@ -268,7 +269,7 @@ function SearchableSelect({
  */
 function FeatureGuideCard({ title, whatItDoes, steps, poweredBy }) {
   return (
-    <div className="rounded-2xl border border-indigo-200/70 dark:border-indigo-500/25 bg-gradient-to-br from-indigo-50/75 via-white to-sky-50/50 dark:from-indigo-950/35 dark:via-[#0d162c]/90 dark:to-slate-900/70 p-4 sm:p-5">
+    <div className="rounded-2xl border border-indigo-200/70 dark:border-slate-600/70 bg-gradient-to-br from-indigo-50/75 via-white to-sky-50/50 dark:from-[#2c3446]/95 dark:via-[#262d3d]/90 dark:to-[#2e3748]/90 p-4 sm:p-5 shadow-sm">
       <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-3">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
@@ -280,7 +281,7 @@ function FeatureGuideCard({ title, whatItDoes, steps, poweredBy }) {
           </p>
         </div>
         {poweredBy && (
-          <div className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-[#111c38] border border-indigo-200/80 dark:border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300 shadow-sm">
+          <div className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/90 dark:bg-[#353e52] border border-indigo-200/80 dark:border-indigo-400/35 text-xs font-semibold text-indigo-700 dark:text-indigo-200 shadow-sm">
             <Cpu className="w-3.5 h-3.5 shrink-0" />
             <span>{poweredBy}</span>
           </div>
@@ -288,11 +289,11 @@ function FeatureGuideCard({ title, whatItDoes, steps, poweredBy }) {
       </div>
 
       {steps && steps.length > 0 && (
-        <div className="mt-3.5 pt-3 border-t border-indigo-200/60 dark:border-indigo-500/20 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="mt-3.5 pt-3 border-t border-indigo-200/60 dark:border-slate-600/60 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           {steps.map((step, i) => (
             <div
               key={i}
-              className="flex items-start gap-2 rounded-xl bg-white/80 dark:bg-[#091124]/80 border border-slate-200/70 dark:border-slate-700/60 px-3 py-2 text-xs text-slate-600 dark:text-slate-300"
+              className="flex items-start gap-2 rounded-xl bg-white/80 dark:bg-[#202634]/90 border border-slate-200/70 dark:border-slate-600/70 px-3 py-2 text-xs text-slate-600 dark:text-slate-200"
             >
               <span className="shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white font-bold flex items-center justify-center text-[11px] tabular-nums">
                 {i + 1}
@@ -350,17 +351,18 @@ class LabErrorBoundary extends React.Component {
               </p>
             </div>
           </div>
-          <button
+          <AuroraButton
             type="button"
+            size="sm"
+            hueOffset={2}
             onClick={() => {
               this.props.onReset?.();
               this.setState({ hasError: false, errorMessage: '' });
             }}
-            className="btn-primary"
           >
             <RotateCcw className="w-4 h-4" />
             Reset Lab Workspace &amp; Recover
-          </button>
+          </AuroraButton>
         </div>
       );
     }
@@ -369,16 +371,15 @@ class LabErrorBoundary extends React.Component {
 }
 
 function CognitiveLabInner() {
-  const { labState, setLabState, resetLabState } = useWorkspaceState();
+  const { labState, setLabState, resetLabState, resetLabFeature } = useWorkspaceState();
   const activeTab = labState.activeTab || 'robustness';
+  const activeTabMeta = TABS.find((t) => t.id === activeTab) || TABS[0];
 
   const [capabilities, setCapabilities] = useState(null);
   const [labStatus, setLabStatus] = useState(null);
   const [bankSummary, setBankSummary] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [robEngineMode, setRobEngineMode] = useState('gemini');
-  const [decEngineMode, setDecEngineMode] = useState('gemini');
   const [copiedId, setCopiedId] = useState('');
 
   // Studio / Upgrader save-to-workspace toggles (true by default per user workflow)
@@ -643,6 +644,28 @@ function CognitiveLabInner() {
     setField('bpTargets', next);
   };
 
+  const handleClearCurrentFeature = () => {
+    resetLabFeature(activeTab);
+    setError('');
+    if (activeTab === 'progression') {
+      setManualSavedKeys((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((k) => {
+          if (k.startsWith('prog-')) delete next[k];
+        });
+        return next;
+      });
+    } else if (activeTab === 'upgrader') {
+      setManualSavedKeys((prev) => {
+        const next = { ...prev };
+        Object.keys(next).forEach((k) => {
+          if (k.startsWith('upg-')) delete next[k];
+        });
+        return next;
+      });
+    }
+  };
+
   return (
     <div className="space-y-6 animate-fadeIn">
       {/* Header Banner */}
@@ -673,58 +696,76 @@ function CognitiveLabInner() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            resetLabState();
-            setError('');
-            setManualSavedKeys({});
-          }}
-          className="btn-secondary shrink-0 self-start xl:self-auto"
-          title="Clear current Cognitive Lab inputs and outputs"
-        >
-          <RotateCcw className="w-4 h-4" />
-          Clear Workspace
-        </button>
+        <div className="flex flex-wrap items-center gap-2 shrink-0 self-start xl:self-auto">
+          <AuroraButton
+            type="button"
+            variant="secondary"
+            tone="rose"
+            size="sm"
+            hueOffset={4}
+            onClick={handleClearCurrentFeature}
+            title={`Wipe only ${activeTabMeta.label} inputs and results without touching the other 5 features`}
+          >
+            <Eraser className="w-4 h-4" />
+            Clear {activeTabMeta.label}
+          </AuroraButton>
+
+          <AuroraButton
+            type="button"
+            variant="secondary"
+            tone="rose"
+            size="sm"
+            hueOffset={6}
+            onClick={() => {
+              resetLabState();
+              setError('');
+              setManualSavedKeys({});
+            }}
+            title="Clear all 6 Cognitive Intelligence Lab tabs at once"
+          >
+            <RotateCcw className="w-4 h-4" />
+            Clear Workspace
+          </AuroraButton>
+        </div>
       </div>
 
       {/* Single-Row Scrollable Accessible Tablist (modern-web-guidance) */}
       <div
         role="tablist"
         aria-label="Cognitive Intelligence Lab Features"
-        className="flex items-center gap-2 overflow-x-auto pb-1.5 scroll-smooth"
+        className="flex items-center gap-2.5 overflow-x-auto py-1.5 px-0.5 scroll-smooth"
       >
         {TABS.map((t, idx) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
           return (
-            <button
+            <AuroraButton
               key={t.id}
               id={`tab-${t.id}`}
               type="button"
               role="tab"
               aria-selected={active}
               tabIndex={active ? 0 : -1}
+              variant="secondary"
+              active={active}
+              size="sm"
+              hueOffset={idx}
               onClick={() => switchTab(t.id)}
               onKeyDown={(e) => handleTabKeyDown(e, idx)}
-              className={`relative flex-none inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold border transition-all duration-150 ${
-                active
-                  ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white border-transparent shadow-md'
-                  : 'bg-white dark:bg-[#0f172d] text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700/80 hover:border-brand-300 dark:hover:border-indigo-500/40 hover:text-slate-900 dark:hover:text-white'
-              }`}
+              className="flex-none"
             >
               <Icon className="w-4 h-4 shrink-0" />
               <span>{t.label}</span>
               <span
-                className={`hidden sm:inline text-[11px] font-medium px-1.5 py-0.5 rounded-md ${
+                className={`hidden sm:inline text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
                   active
                     ? 'bg-white/20 text-white'
-                    : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+                    : 'bg-slate-900/10 dark:bg-white/10 text-slate-700 dark:text-slate-200'
                 }`}
               >
                 {t.shortDesc}
               </span>
-            </button>
+            </AuroraButton>
           );
         })}
       </div>
@@ -774,14 +815,16 @@ function CognitiveLabInner() {
                     'Compare B+ Trees and Hash Indexing for range queries in relational databases.',
                     'Design a fault-tolerant load balancer for microservices architecture.',
                   ].map((sample, i) => (
-                    <button
+                    <AuroraButton
                       key={i}
                       type="button"
+                      variant="secondary"
+                      size="2xs"
+                      hueOffset={i}
                       onClick={() => setField('robQuestion', sample)}
-                      className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                     >
                       Sample {i + 1}
-                    </button>
+                    </AuroraButton>
                   ))}
                 </div>
               </div>
@@ -796,44 +839,24 @@ function CognitiveLabInner() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setRobEngineMode('gemini')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
-                    robEngineMode === 'gemini'
-                      ? 'bg-brand-600 text-white'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  Gemini API
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRobEngineMode('local_ml')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
-                    robEngineMode === 'local_ml'
-                      ? 'bg-brand-600 text-white'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  Local ML (Flan-T5)
-                </button>
-              </div>
-              <button
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Uses Gemini LLM to craft 5 distinct rewordings, verified by our trained ML Bloom classifier.
+              </p>
+              <AuroraButton
                 type="button"
                 disabled={loading || robQuestion.trim().length < 5}
+                size="md"
+                hueOffset={2}
                 onClick={() =>
                   runAction(async () => {
-                    const res = await labApi.testRobustness(robQuestion, robEngineMode);
+                    const res = await labApi.testRobustness(robQuestion);
                     setField('robResult', res);
                   })
                 }
-                className="btn-primary"
               >
                 <ShieldCheck className="w-4 h-4" />
                 {loading ? 'Rewording & Classifying...' : 'Generate 5 Rewordings & Check Stability'}
-              </button>
+              </AuroraButton>
             </div>
 
             {robResult && (
@@ -917,7 +940,7 @@ function CognitiveLabInner() {
                   {robResult.paraphrase_results.map((pr, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b1326]/90 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                      className="rounded-xl border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#2d3545]/95 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                     >
                       <div className="space-y-1.5 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -947,10 +970,12 @@ function CognitiveLabInner() {
                             <AlertTriangle className="w-3.5 h-3.5" /> Shifted to L{pr.predicted_level}
                           </span>
                         )}
-                        <button
+                        <AuroraButton
                           type="button"
+                          variant="secondary"
+                          size="2xs"
+                          hueOffset={idx}
                           onClick={() => handleCopyText(pr.paraphrase, `rob-${idx}`)}
-                          className="btn-ghost px-2 py-1 text-xs"
                           title="Copy reworded question"
                         >
                           {copiedId === `rob-${idx}` ? (
@@ -958,7 +983,7 @@ function CognitiveLabInner() {
                           ) : (
                             <Copy className="w-3.5 h-3.5" />
                           )}
-                        </button>
+                        </AuroraButton>
                       </div>
                     </div>
                   ))}
@@ -1046,9 +1071,11 @@ function CognitiveLabInner() {
                 </span>
               </label>
 
-              <button
+              <AuroraButton
                 type="button"
                 disabled={loading || progTopic.trim().length < 2}
+                size="md"
+                hueOffset={3}
                 onClick={() =>
                   runAction(async () => {
                     const res = await labApi.generateProgression({
@@ -1061,11 +1088,10 @@ function CognitiveLabInner() {
                     refreshBankSummary();
                   })
                 }
-                className="btn-primary"
               >
                 <Layers className="w-4 h-4" />
                 {loading ? 'Generating 6 Bloom Levels...' : 'Generate 6 Bloom Questions'}
-              </button>
+              </AuroraButton>
             </div>
 
             {progResult && (
@@ -1084,19 +1110,12 @@ function CognitiveLabInner() {
                         Synced {progResult.saved_to_bank_count} to Question Bank &amp;{' '}
                         {progResult.saved_to_history_count} to History / Paper Studio
                       </span>
-                      <Link
-                        to="/question-bank"
-                        className="underline ml-1 hover:text-emerald-900 dark:hover:text-white"
-                      >
+                      <AuroraButton to="/question-bank" variant="secondary" size="xs" hueOffset={1}>
                         Bank
-                      </Link>
-                      <span>·</span>
-                      <Link
-                        to="/paper-studio"
-                        className="underline hover:text-emerald-900 dark:hover:text-white"
-                      >
+                      </AuroraButton>
+                      <AuroraButton to="/paper-studio" variant="secondary" size="xs" hueOffset={3}>
                         Paper Studio
-                      </Link>
+                      </AuroraButton>
                     </div>
                   )}
                 </div>
@@ -1108,7 +1127,7 @@ function CognitiveLabInner() {
                     return (
                       <div
                         key={item.level}
-                        className="rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b1326]/90 p-4 flex flex-col justify-between gap-3"
+                        className="rounded-2xl border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#2d3545]/95 p-4 flex flex-col justify-between gap-3"
                       >
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1143,10 +1162,12 @@ function CognitiveLabInner() {
                         </div>
 
                         <div className="flex items-center justify-between gap-2 pt-2.5 border-t border-slate-100 dark:border-slate-800/80">
-                          <button
+                          <AuroraButton
                             type="button"
+                            variant="secondary"
+                            size="2xs"
+                            hueOffset={item.level}
                             onClick={() => handleCopyText(item.question_text, mKey)}
-                            className="btn-ghost px-2.5 py-1 text-xs"
                           >
                             {copiedId === mKey ? (
                               <>
@@ -1157,15 +1178,18 @@ function CognitiveLabInner() {
                                 <Copy className="w-3.5 h-3.5" /> Copy Question
                               </>
                             )}
-                          </button>
+                          </AuroraButton>
 
                           {isAlreadySynced ? (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Saved to Workspace
                             </span>
                           ) : (
-                            <button
+                            <AuroraButton
                               type="button"
+                              variant="secondary"
+                              size="2xs"
+                              hueOffset={item.level + 2}
                               onClick={() =>
                                 handleManualSaveItem(mKey, {
                                   question_text: item.question_text,
@@ -1177,10 +1201,9 @@ function CognitiveLabInner() {
                                   source: 'lab_progression',
                                 })
                               }
-                              className="text-xs font-semibold text-brand-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
                             >
                               <BookmarkPlus className="w-3.5 h-3.5" /> Save to Bank
-                            </button>
+                            </AuroraButton>
                           )}
                         </div>
                       </div>
@@ -1254,14 +1277,16 @@ function CognitiveLabInner() {
                     'List the ACID properties in a database management system.',
                     'Explain how Dijkstra shortest path algorithm works.',
                   ].map((sample, i) => (
-                    <button
+                    <AuroraButton
                       key={i}
                       type="button"
+                      variant="secondary"
+                      size="2xs"
+                      hueOffset={i + 1}
                       onClick={() => setField('upgQuestion', sample)}
-                      className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                     >
                       Example {i + 1}
-                    </button>
+                    </AuroraButton>
                   ))}
                 </div>
               </div>
@@ -1289,9 +1314,11 @@ function CognitiveLabInner() {
                 </span>
               </label>
 
-              <button
+              <AuroraButton
                 type="button"
                 disabled={loading || upgQuestion.trim().length < 5}
+                size="md"
+                hueOffset={4}
                 onClick={() =>
                   runAction(async () => {
                     const res = await labApi.upgradeQuestion({
@@ -1304,11 +1331,10 @@ function CognitiveLabInner() {
                     refreshBankSummary();
                   })
                 }
-                className="btn-primary"
               >
                 <ArrowUpRight className="w-4 h-4" />
                 {loading ? 'Transforming Across All 6 Levels...' : 'Transform Into All 6 Bloom Levels'}
-              </button>
+              </AuroraButton>
             </div>
 
             {upgResult && (
@@ -1327,12 +1353,9 @@ function CognitiveLabInner() {
                         Saved {upgResult.saved_to_bank_count} to Question Bank &amp;{' '}
                         {upgResult.saved_to_history_count} to Paper Studio Analyzed Panel
                       </span>
-                      <Link
-                        to="/paper-studio"
-                        className="underline ml-1 hover:text-emerald-900 dark:hover:text-white"
-                      >
+                      <AuroraButton to="/paper-studio" variant="secondary" size="xs" hueOffset={4}>
                         Open Paper Studio
-                      </Link>
+                      </AuroraButton>
                     </div>
                   )}
                 </div>
@@ -1364,7 +1387,7 @@ function CognitiveLabInner() {
                     return (
                       <div
                         key={lvlItem.target_bloom_level}
-                        className="rounded-2xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b1326]/90 p-4 flex flex-col justify-between gap-3"
+                        className="rounded-2xl border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#2d3545]/95 p-4 flex flex-col justify-between gap-3"
                       >
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1394,7 +1417,7 @@ function CognitiveLabInner() {
                             {lvlItem.upgraded_question}
                           </p>
 
-                          <div className="rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200/70 dark:border-slate-800 p-2.5 text-xs space-y-1">
+                          <div className="rounded-xl bg-slate-50 dark:bg-[#212735]/90 border border-slate-200/70 dark:border-slate-600/70 p-2.5 text-xs space-y-1">
                             <div className="text-slate-700 dark:text-slate-200">
                               <strong className="font-semibold">Cognitive Target:</strong>{' '}
                               {lvlItem.targeted_cognitive_operation}
@@ -1407,10 +1430,12 @@ function CognitiveLabInner() {
                         </div>
 
                         <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-100 dark:border-slate-800/80">
-                          <button
+                          <AuroraButton
                             type="button"
+                            variant="secondary"
+                            size="2xs"
+                            hueOffset={lvlItem.target_bloom_level}
                             onClick={() => handleCopyText(lvlItem.upgraded_question, uKey)}
-                            className="btn-ghost px-2.5 py-1 text-xs"
                           >
                             {copiedId === uKey ? (
                               <>
@@ -1421,15 +1446,18 @@ function CognitiveLabInner() {
                                 <Copy className="w-3.5 h-3.5" /> Copy
                               </>
                             )}
-                          </button>
+                          </AuroraButton>
 
                           {isSynced ? (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                               <CheckCircle2 className="w-3.5 h-3.5" /> Saved to Workspace
                             </span>
                           ) : (
-                            <button
+                            <AuroraButton
                               type="button"
+                              variant="secondary"
+                              size="2xs"
+                              hueOffset={lvlItem.target_bloom_level + 3}
                               onClick={() =>
                                 handleManualSaveItem(uKey, {
                                   question_text: lvlItem.upgraded_question,
@@ -1441,10 +1469,9 @@ function CognitiveLabInner() {
                                   source: 'lab_upgrader',
                                 })
                               }
-                              className="text-xs font-semibold text-brand-600 dark:text-indigo-400 hover:underline inline-flex items-center gap-1"
                             >
                               <BookmarkPlus className="w-3.5 h-3.5" /> Save to Bank
-                            </button>
+                            </AuroraButton>
                           )}
                         </div>
                       </div>
@@ -1491,14 +1518,16 @@ function CognitiveLabInner() {
                     'Explain the working principle of a transformer, derive its EMF equation, and calculate its efficiency under half-load.',
                     'Define normalization in DBMS, compare 3NF vs BCNF with an example, and design a normalized schema for a hospital system.',
                   ].map((sample, i) => (
-                    <button
+                    <AuroraButton
                       key={i}
                       type="button"
+                      variant="secondary"
+                      size="2xs"
+                      hueOffset={i + 2}
                       onClick={() => setField('decQuestion', sample)}
-                      className="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-indigo-950/60 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
                     >
                       Compound Sample {i + 1}
-                    </button>
+                    </AuroraButton>
                   ))}
                 </div>
               </div>
@@ -1513,44 +1542,24 @@ function CognitiveLabInner() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 p-1 bg-slate-50 dark:bg-slate-900 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setDecEngineMode('gemini')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
-                    decEngineMode === 'gemini'
-                      ? 'bg-brand-600 text-white'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  Gemini API
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDecEngineMode('local_ml')}
-                  className={`px-3 py-1.5 rounded-lg font-semibold transition-colors ${
-                    decEngineMode === 'local_ml'
-                      ? 'bg-brand-600 text-white'
-                      : 'text-slate-600 dark:text-slate-300'
-                  }`}
-                >
-                  Local ML (Flan-T5)
-                </button>
-              </div>
-              <button
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Uses Gemini LLM to isolate atomic sub-tasks, then grades each part with our ML pipeline.
+              </p>
+              <AuroraButton
                 type="button"
                 disabled={loading || decQuestion.trim().length < 5}
+                size="md"
+                hueOffset={5}
                 onClick={() =>
                   runAction(async () => {
-                    const res = await labApi.decomposeQuestion(decQuestion, decEngineMode);
+                    const res = await labApi.decomposeQuestion(decQuestion);
                     setField('decResult', res);
                   })
                 }
-                className="btn-primary"
               >
                 <Split className="w-4 h-4" />
                 {loading ? 'Decomposing & Grading...' : 'Decompose & Grade Sub-Tasks'}
-              </button>
+              </AuroraButton>
             </div>
 
             {decResult && (
@@ -1590,7 +1599,7 @@ function CognitiveLabInner() {
                   {(decResult.components || []).map((c, idx) => (
                     <div
                       key={idx}
-                      className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b1326]/90 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="rounded-xl border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#2d3545]/95 p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div className="space-y-1.5 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
@@ -1625,10 +1634,12 @@ function CognitiveLabInner() {
                         <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                           {Math.round(c.confidence * 100)}%
                         </span>
-                        <button
+                        <AuroraButton
                           type="button"
+                          variant="secondary"
+                          size="2xs"
+                          hueOffset={idx + 1}
                           onClick={() => handleCopyText(c.sub_question, `dec-${idx}`)}
-                          className="btn-ghost px-2 py-1 text-xs"
                           title="Copy standalone sub-question"
                         >
                           {copiedId === `dec-${idx}` ? (
@@ -1636,7 +1647,7 @@ function CognitiveLabInner() {
                           ) : (
                             <Copy className="w-3.5 h-3.5" />
                           )}
-                        </button>
+                        </AuroraButton>
                       </div>
                     </div>
                   ))}
@@ -1765,26 +1776,30 @@ function CognitiveLabInner() {
                     Total: {Math.round(bpTotalPct)}%
                   </span>
                   {Math.abs(bpTotalPct - 100) >= 0.5 && (
-                    <button
+                    <AuroraButton
                       type="button"
+                      variant="secondary"
+                      size="2xs"
+                      hueOffset={4}
                       onClick={normalizeBpTargets}
-                      className="text-[11px] font-semibold text-brand-600 dark:text-indigo-400 hover:underline"
                     >
                       Normalize to 100%
-                    </button>
+                    </AuroraButton>
                   )}
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
-                  {BP_PRESETS.map((preset) => (
-                    <button
+                  {BP_PRESETS.map((preset, pIdx) => (
+                    <AuroraButton
                       key={preset.label}
                       type="button"
+                      variant="secondary"
+                      size="2xs"
+                      hueOffset={pIdx}
                       onClick={() => setField('bpTargets', preset.targets)}
-                      className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-[#0f172d] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-brand-400 transition-colors"
                     >
                       {preset.label}
-                    </button>
+                    </AuroraButton>
                   ))}
                 </div>
               </div>
@@ -1793,7 +1808,7 @@ function CognitiveLabInner() {
                 {BLOOM_LEVELS.map((b) => (
                   <div
                     key={b.level}
-                    className="rounded-xl bg-white dark:bg-[#0b1326] border border-slate-200/80 dark:border-slate-700/70 p-2.5"
+                    className="rounded-xl bg-white dark:bg-[#2a3140] border border-slate-200/80 dark:border-slate-600/75 p-2.5"
                   >
                     <label
                       htmlFor={`bp-target-${b.level}`}
@@ -1814,7 +1829,7 @@ function CognitiveLabInner() {
                         const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
                         setField('bpTargets', { ...bpTargets, [b.level]: val });
                       }}
-                      className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:border-brand-500"
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-600 bg-slate-50 dark:bg-[#191e28] px-2.5 py-1.5 text-sm font-bold text-slate-900 dark:text-white tabular-nums focus:outline-none focus:border-brand-500"
                     />
                   </div>
                 ))}
@@ -1826,9 +1841,11 @@ function CognitiveLabInner() {
                 Tip: Questions generated in <strong>6-Level Studio</strong> and{' '}
                 <strong>Question Upgrader</strong> are automatically available in this optimisation pool!
               </p>
-              <button
+              <AuroraButton
                 type="button"
                 disabled={loading}
+                size="md"
+                hueOffset={1}
                 onClick={() =>
                   runAction(async () => {
                     const res = await labApi.optimizeBlueprint({
@@ -1845,11 +1862,10 @@ function CognitiveLabInner() {
                     setField('bpResult', res);
                   })
                 }
-                className="btn-primary"
               >
                 <ListChecks className="w-4 h-4" />
                 {loading ? 'Optimising Selection...' : 'Optimise Question Paper Set'}
-              </button>
+              </AuroraButton>
             </div>
 
             {bpResult && (
@@ -1898,7 +1914,7 @@ function CognitiveLabInner() {
                       return (
                         <div
                           key={b.level}
-                          className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b1326] p-3 space-y-1.5"
+                          className="rounded-xl border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#2a3140] p-3 space-y-1.5"
                         >
                           <div className="flex items-center justify-between text-xs font-bold">
                             <span className="text-slate-700 dark:text-slate-200">
@@ -1929,7 +1945,7 @@ function CognitiveLabInner() {
                   {bpResult.selected_questions.map((q, idx) => (
                     <div
                       key={q.id || idx}
-                      className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b1326]/90 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                      className="rounded-xl border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#2d3545]/95 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                     >
                       <div className="min-w-0 space-y-1">
                         <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
@@ -1958,10 +1974,12 @@ function CognitiveLabInner() {
                           {q.marks} Marks
                         </span>
                         <BloomBadge level={q.bloom_level} name={q.bloom_name} size="sm" />
-                        <button
+                        <AuroraButton
                           type="button"
+                          variant="secondary"
+                          size="2xs"
+                          hueOffset={idx}
                           onClick={() => handleCopyText(q.question_text, `bp-${idx}`)}
-                          className="btn-ghost px-2 py-1 text-xs"
                           title="Copy question"
                         >
                           {copiedId === `bp-${idx}` ? (
@@ -1969,7 +1987,7 @@ function CognitiveLabInner() {
                           ) : (
                             <Copy className="w-3.5 h-3.5" />
                           )}
-                        </button>
+                        </AuroraButton>
                       </div>
                     </div>
                   ))}
@@ -2018,20 +2036,21 @@ function CognitiveLabInner() {
               />
             </div>
 
-            <button
+            <AuroraButton
               type="button"
               disabled={loading || simQuestion.trim().length < 5}
+              size="md"
+              hueOffset={6}
               onClick={() =>
                 runAction(async () => {
                   const res = await labApi.checkSimilarity(simQuestion, 0.35);
                   setField('simResult', res);
                 })
               }
-              className="btn-primary"
             >
               <Sparkles className="w-4 h-4" />
               {loading ? 'Auditing...' : 'Run Quality & Duplicate Audit'}
-            </button>
+            </AuroraButton>
 
             {simResult && (
               <div className="space-y-4 pt-5 border-t border-slate-200 dark:border-slate-800">
@@ -2106,7 +2125,7 @@ function CognitiveLabInner() {
                     {(simResult.matches || []).map((m) => (
                       <div
                         key={m.id || m.record_id}
-                        className="rounded-xl border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#0b1326]/90 p-3.5 flex items-center justify-between gap-4"
+                        className="rounded-xl border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#2d3545]/95 p-3.5 flex items-center justify-between gap-4"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-medium text-slate-800 dark:text-slate-100">

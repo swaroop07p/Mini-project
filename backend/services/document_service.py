@@ -2,10 +2,15 @@
 backend/services/document_service.py - CSV Parsing & PDF Digital Text Extraction & Question Segmentation.
 Conforming to prompt.md Section 12.4, 12.5, 14.2, and 14.3.
 """
+import glob
+import importlib
 import io
+import math
+import os
 import re
+import shutil
 import pandas as pd
-from typing import List, Dict, Any, Tuple
+from typing import List, Dict, Any, Optional, Tuple
 from pypdf import PdfReader
 from fastapi import HTTPException, status
 
@@ -62,15 +67,15 @@ class DocumentService:
 
         rows = []
         for _, row in df.iterrows():
-            q_val = row.get(q_col)
-            if pd.isna(q_val) or not str(q_val).strip():
+            q_text = DocumentService._clean_cell(row.get(q_col))
+            if not q_text:
                 continue
 
             item = {
-                "question_text": str(q_val).strip(),
+                "question_text": q_text,
                 "marks": row.get(marks_col) if marks_col else None,
-                "subject": str(row.get(subject_col)).strip() if subject_col and not pd.isna(row.get(subject_col)) else None,
-                "branch": str(row.get(branch_col)).strip() if branch_col and not pd.isna(row.get(branch_col)) else None
+                "subject": DocumentService._clean_cell(row.get(subject_col)) if subject_col else None,
+                "branch": DocumentService._clean_cell(row.get(branch_col)) if branch_col else None,
             }
             rows.append(item)
 
@@ -83,17 +88,27 @@ class DocumentService:
         return rows
 
     @staticmethod
+    def _clean_cell(val: Any) -> Optional[str]:
+        """Extracts a stripped non-empty string from a DataFrame cell without ambiguous pd.isna bool unions."""
+        if val is None or (isinstance(val, float) and math.isnan(val)):
+            return None
+        if isinstance(val, type(pd.NA)):
+            return None
+        text = str(val).strip()
+        if not text or text.lower() in ("nan", "nat", "none", "<na>"):
+            return None
+        return text
+
+    @staticmethod
     def _ocr_pdf_fallback(file_content: bytes) -> str:
         """
         Optional OCR fallback for scanned/image-only PDFs when pytesseract + pdf2image
         are available in the runtime environment. Auto-detects Windows default install paths.
         """
         try:
-            import os
-            import glob
-            import shutil
-            import pytesseract
-            from pdf2image import convert_from_bytes
+            pytesseract = importlib.import_module("pytesseract")
+            pdf2image_mod = importlib.import_module("pdf2image")
+            convert_from_bytes = getattr(pdf2image_mod, "convert_from_bytes")
         except ImportError:
             return ""
 
@@ -122,10 +137,10 @@ class DocumentService:
                     poppler_path = os.path.dirname(matches[0])
 
         try:
-            kwargs = {"dpi": 200}
+            ocr_kwargs: Dict[str, Any] = {"dpi": 200}
             if poppler_path:
-                kwargs["poppler_path"] = poppler_path
-            images = convert_from_bytes(file_content, **kwargs)
+                ocr_kwargs["poppler_path"] = poppler_path
+            images = convert_from_bytes(file_content, **ocr_kwargs)
             ocr_pages = []
             for idx, img in enumerate(images, 1):
                 txt = pytesseract.image_to_string(img) or ""

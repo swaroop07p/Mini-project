@@ -7,6 +7,7 @@ import os
 import json
 import joblib
 import numpy as np
+from typing import Optional
 from ml.preprocessing import clean_question_text, basic_tokenize
 from ml.lexicon import BLOOM_LEVEL_MAP, load_bloom_lexicon, find_lexicon_matches
 from ml.engineering_model import EngineeringClassifier
@@ -104,7 +105,7 @@ class QuestionIntelligenceEngine:
         except Exception:
             return []
 
-    def predict(self, question_text: str, user_subject: str = None, user_branch: str = None) -> dict:
+    def predict(self, question_text: str, user_subject: Optional[str] = None, user_branch: Optional[str] = None) -> dict:
         """
         Full structured prediction conforming to prompt.md Section 14.4.
         Returns both Revised Bloom's Taxonomy cognitive demand and Engineering Academic Subject/Topic details.

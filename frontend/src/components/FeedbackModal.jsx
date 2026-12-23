@@ -3,6 +3,7 @@ import { X, Flag, CheckCircle2, AlertCircle } from 'lucide-react';
 import { BLOOM_LEVELS } from '../utils/bloom';
 import { feedbackApi, getErrorMessage } from '../services/api';
 import { BloomBadge } from './BloomBadge';
+import AuroraButton from './AuroraButton';
 
 export default function FeedbackModal({ analysis, onClose, onSubmitted }) {
   const [correctedLevel, setCorrectedLevel] = useState(
@@ -38,7 +39,7 @@ export default function FeedbackModal({ analysis, onClose, onSubmitted }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#030712]/70 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/65 backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="feedback-modal-title"
@@ -91,9 +92,9 @@ export default function FeedbackModal({ analysis, onClose, onSubmitted }) {
               Your feedback is saved as <strong>pending</strong>. Only approved corrections are exported for offline model training.
             </p>
             <div className="flex justify-end">
-              <button type="button" onClick={onClose} className="btn-primary text-xs">
+              <AuroraButton type="button" onClick={onClose} size="sm" hueOffset={4}>
                 Done
-              </button>
+              </AuroraButton>
             </div>
           </div>
         ) : (
@@ -140,12 +141,12 @@ export default function FeedbackModal({ analysis, onClose, onSubmitted }) {
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2">
-              <button type="button" onClick={onClose} className="btn-secondary">
+              <AuroraButton type="button" variant="secondary" size="sm" hueOffset={5} onClick={onClose}>
                 Cancel
-              </button>
-              <button type="submit" disabled={submitting} className="btn-primary">
+              </AuroraButton>
+              <AuroraButton type="submit" disabled={submitting} size="sm" hueOffset={2}>
                 {submitting ? 'Submitting...' : 'Submit Correction'}
-              </button>
+              </AuroraButton>
             </div>
           </form>
         )}

@@ -35,7 +35,7 @@ export function ChartTooltip({ active, payload, label, suffix = '' }) {
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white/95 dark:bg-[#0d1428]/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl text-xs">
+    <div className="rounded-xl border border-slate-200/90 dark:border-slate-600/80 bg-white/95 dark:bg-[#28303e]/95 backdrop-blur-md px-3.5 py-2.5 shadow-xl text-xs">
       {label && (
         <div className="font-bold text-slate-900 dark:text-white mb-1.5 pb-1 border-b border-slate-200/70 dark:border-slate-700/70">
           {label}

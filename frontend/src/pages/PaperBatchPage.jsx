@@ -29,6 +29,7 @@ import { parseCsvPreview } from '../utils/csvParser';
 import { BLOOM_LEVELS } from '../utils/bloom';
 import { BloomBadge, StatusBadge } from '../components/BloomBadge';
 import { ChartTooltip, useChartTheme } from '../components/ChartUI';
+import AuroraButton from '../components/AuroraButton';
 
 export default function PaperBatchPage() {
   const chart = useChartTheme();
@@ -320,14 +321,17 @@ export default function PaperBatchPage() {
         </div>
 
         {hasAnyFileOrResult && (
-          <button
+          <AuroraButton
             type="button"
+            variant="secondary"
+            tone="rose"
+            size="sm"
+            hueOffset={5}
             onClick={handleClearWorkspace}
-            className="btn-secondary text-xs text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30"
           >
             <RotateCcw className="w-4 h-4" />
             Clear &amp; Upload Another
-          </button>
+          </AuroraButton>
         )}
       </div>
 
@@ -504,15 +508,16 @@ export default function PaperBatchPage() {
             </div>
 
             <div className="flex justify-end gap-2">
-              <button
+              <AuroraButton
                 type="button"
                 onClick={handleRunCsvAnalysis}
                 disabled={processing || validCsvRowCount === 0}
-                className="btn-primary px-6"
+                size="md"
+                hueOffset={2}
               >
                 <Sparkles className="w-4 h-4" />
                 {processing ? `Processing ${validCsvRowCount} Questions...` : `Analyze ${validCsvRowCount} Questions`}
-              </button>
+              </AuroraButton>
             </div>
           </div>
         )}
@@ -532,14 +537,16 @@ export default function PaperBatchPage() {
                 <FileText className="w-4 h-4 text-sky-600" />
                 Segmented Questions ({editableQuestions.length})
               </h2>
-              <button
+              <AuroraButton
                 type="button"
+                variant="secondary"
+                size="xs"
+                hueOffset={3}
                 onClick={addBlankPdfQuestion}
-                className="btn-secondary text-xs py-1.5 min-h-[34px]"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add Question Manually
-              </button>
+              </AuroraButton>
             </div>
 
             <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
@@ -579,15 +586,16 @@ export default function PaperBatchPage() {
             </div>
 
             <div className="flex justify-end pt-2">
-              <button
+              <AuroraButton
                 type="button"
                 onClick={handleConfirmAndAnalyzePdf}
                 disabled={processing || editableQuestions.length === 0}
-                className="btn-primary px-6"
+                size="md"
+                hueOffset={4}
               >
                 <Sparkles className="w-4 h-4" />
                 {processing ? 'Classifying Paper...' : 'Confirm & Analyze Paper'}
-              </button>
+              </AuroraButton>
             </div>
           </div>
         )}
@@ -644,39 +652,44 @@ export default function PaperBatchPage() {
             </div>
 
             <div className="flex flex-wrap gap-2">
-              <button
+              <AuroraButton
                 type="button"
+                variant="secondary"
+                size="sm"
+                hueOffset={1}
                 onClick={() => patchState({ analysisResult: null })}
-                className="btn-secondary text-xs"
               >
                 {fileType === 'pdf' ? 'Edit Extracted Questions' : 'Edit Column Mapping'}
-              </button>
-              <button
+              </AuroraButton>
+              <AuroraButton
                 type="button"
+                variant="secondary"
+                size="sm"
+                hueOffset={3}
                 onClick={() =>
                   reportsApi.downloadCsv(
                     analysisResult.job_id,
                     `paper_${analysisResult.job_id.slice(0, 8)}.csv`
                   )
                 }
-                className="btn-secondary text-xs"
               >
                 <Download className="w-4 h-4" />
                 CSV
-              </button>
-              <button
+              </AuroraButton>
+              <AuroraButton
                 type="button"
+                size="sm"
+                hueOffset={5}
                 onClick={() =>
                   reportsApi.downloadPdf(
                     analysisResult.job_id,
                     `paper_${analysisResult.job_id.slice(0, 8)}.pdf`
                   )
                 }
-                className="btn-primary text-xs"
               >
                 <Download className="w-4 h-4" />
                 PDF Report
-              </button>
+              </AuroraButton>
             </div>
           </div>
 

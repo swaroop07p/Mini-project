@@ -13,6 +13,7 @@ import { BarChart3, Download, GitCompare, Info } from 'lucide-react';
 import { analysisApi, analyticsApi, getErrorMessage, reportsApi } from '../services/api';
 import { BLOOM_LEVELS } from '../utils/bloom';
 import { ChartTooltip, useChartTheme } from '../components/ChartUI';
+import AuroraButton from '../components/AuroraButton';
 
 const TARGET_PRESETS = {
   AICTE_OBE: {
@@ -225,14 +226,17 @@ export default function AnalyticsPage() {
                     ))}
                   </select>
                   {jobA && (
-                    <button
+                    <AuroraButton
                       type="button"
+                      variant="secondary"
+                      size="sm"
+                      hueOffset={1}
                       onClick={() => reportsApi.downloadPdf(jobA.job_id, `report_${jobA.job_id.slice(0, 6)}.pdf`)}
-                      className="btn-secondary px-3 text-xs shrink-0"
                       title="Download PDF Report"
+                      aria-label="Download Paper A PDF Report"
                     >
                       <Download className="w-4 h-4" />
-                    </button>
+                    </AuroraButton>
                   )}
                 </div>
               </div>
@@ -255,14 +259,17 @@ export default function AnalyticsPage() {
                     ))}
                   </select>
                   {jobB && (
-                    <button
+                    <AuroraButton
                       type="button"
+                      variant="secondary"
+                      size="sm"
+                      hueOffset={4}
                       onClick={() => reportsApi.downloadPdf(jobB.job_id, `report_${jobB.job_id.slice(0, 6)}.pdf`)}
-                      className="btn-secondary px-3 text-xs shrink-0"
                       title="Download PDF Report"
+                      aria-label="Download Paper B PDF Report"
                     >
                       <Download className="w-4 h-4" />
-                    </button>
+                    </AuroraButton>
                   )}
                 </div>
               </div>

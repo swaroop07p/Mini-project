@@ -34,6 +34,7 @@ import {
 } from '../utils/paperTemplates';
 import StudioToolbar from '../components/paper-studio/StudioToolbar';
 import AnalyzedQuestionsPanel from '../components/paper-studio/AnalyzedQuestionsPanel';
+import AuroraButton from '../components/AuroraButton';
 import {
   SavedPapersModal,
   TemplatePickerModal,
@@ -694,15 +695,18 @@ export default function PaperStudioPage() {
 
           {/* Primary Actions + Vertical/Horizontal Toolbar Dock Toggle */}
           <div className="flex items-center flex-wrap gap-1.5">
-            <button
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="xs"
+              hueOffset={0}
               onClick={handleToggleToolbarLayout}
               title={
                 toolbarLayout === 'vertical'
                   ? 'Move formatting tools to top horizontal bar'
                   : 'Dock formatting tools vertically on the left side'
               }
-              className="hidden lg:inline-flex btn-secondary min-h-[34px] py-1 px-2.5 text-xs border-brand-200 dark:border-brand-800 text-brand-700 dark:text-brand-300"
+              className="hidden lg:inline-flex"
             >
               {toolbarLayout === 'vertical' ? (
                 <>
@@ -715,67 +719,82 @@ export default function PaperStudioPage() {
                   <span>Left Tools</span>
                 </>
               )}
-            </button>
+            </AuroraButton>
 
-            <button
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="xs"
+              hueOffset={1}
               onClick={() => setSavedModalOpen(true)}
-              className="btn-secondary min-h-[34px] py-1 px-2.5 text-xs"
             >
               <FolderOpen className="w-3.5 h-3.5" />
               <span>Papers ({documents.length})</span>
-            </button>
+            </AuroraButton>
 
-            <button
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="xs"
+              hueOffset={2}
               onClick={() => setTemplateModalMode('new')}
-              className="btn-secondary min-h-[34px] py-1 px-2.5 text-xs"
             >
               <Plus className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">New Paper</span>
-            </button>
+            </AuroraButton>
 
-            <button
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="xs"
+              hueOffset={3}
               onClick={() => setTemplateModalMode('replace')}
-              className="btn-secondary min-h-[34px] py-1 px-2.5 text-xs"
             >
               <LayoutTemplate className="w-3.5 h-3.5" />
               <span>Templates</span>
-            </button>
+            </AuroraButton>
 
-            <button
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="xs"
+              hueOffset={4}
               onClick={() => setSettingsModalOpen(true)}
-              className="btn-secondary min-h-[34px] py-1 px-2.5 text-xs"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Page Setup</span>
-            </button>
+            </AuroraButton>
 
-            <button
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="xs"
+              hueOffset={5}
               onClick={() => setMobilePanelOpen(true)}
-              className="lg:hidden btn-secondary min-h-[34px] py-1 px-2.5 text-xs border-brand-300 dark:border-brand-700 text-brand-700 dark:text-brand-300"
+              className="lg:hidden"
             >
               <Sparkles className="w-3.5 h-3.5" />
               <span>Questions ({analyzedItems.length})</span>
-            </button>
+            </AuroraButton>
 
-            <button
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="xs"
+              hueOffset={6}
               onClick={() => window.print()}
-              className="btn-secondary min-h-[34px] py-1 px-2.5 text-xs hidden sm:inline-flex"
+              className="hidden sm:inline-flex"
             >
               <Printer className="w-3.5 h-3.5" />
               <span className="hidden xl:inline">Print</span>
-            </button>
+            </AuroraButton>
 
-            <button
+            <AuroraButton
               type="button"
               onClick={handleDownloadPdf}
               disabled={exportingPdf}
-              className="btn-primary min-h-[34px] py-1 px-3 text-xs"
+              size="xs"
+              hueOffset={2}
             >
               {exportingPdf ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -783,7 +802,7 @@ export default function PaperStudioPage() {
                 <Download className="w-3.5 h-3.5" />
               )}
               <span>{exportingPdf ? 'Generating...' : 'Export A4 PDF'}</span>
-            </button>
+            </AuroraButton>
           </div>
         </div>
 
@@ -848,7 +867,7 @@ export default function PaperStudioPage() {
         {/* Desk Surface + Middle A4 Sheet Container + Bottom Page Controls */}
         <section
           aria-label="A4 Document Editor Canvas"
-          className="bg-slate-200/70 dark:bg-[#040711] bg-dot-grid border border-slate-300/80 dark:border-slate-800/80 rounded-2xl p-2 sm:p-3 overflow-x-hidden min-h-[75vh] flex flex-col items-center shadow-inner"
+          className="bg-slate-200/70 dark:bg-[#1b202b] border border-slate-300/80 dark:border-slate-700/80 rounded-2xl p-2 sm:p-3 overflow-x-hidden min-h-[75vh] flex flex-col items-center shadow-inner"
         >
           {loadingWorkspace ? (
             <div className="py-24 flex flex-col items-center gap-3">
@@ -930,16 +949,21 @@ export default function PaperStudioPage() {
                   Page {pageStats.currentPage} of {pageStats.totalPages}
                 </span>
                 <span className="h-4 w-px bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
-                <button
+                <AuroraButton
                   type="button"
                   onClick={handleAddPageAtBottom}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold transition-colors"
+                  size="xs"
+                  hueOffset={1}
                 >
                   <FilePlus2 className="w-3.5 h-3.5" />
                   <span>+ Add A4 Page</span>
-                </button>
-                <button
+                </AuroraButton>
+                <AuroraButton
                   type="button"
+                  variant="secondary"
+                  tone="rose"
+                  size="xs"
+                  hueOffset={5}
                   onClick={handleDeleteCurrentPage}
                   disabled={pageStats.totalPages <= 1}
                   title={
@@ -947,11 +971,10 @@ export default function PaperStudioPage() {
                       ? 'At least one A4 page must remain'
                       : `Delete active page (Page ${pageStats.currentPage})`
                   }
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-900/20 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-xs font-semibold transition-colors disabled:opacity-40 disabled:pointer-events-none"
                 >
                   <FileMinus2 className="w-3.5 h-3.5" />
                   <span>Delete Page {pageStats.currentPage}</span>
-                </button>
+                </AuroraButton>
               </div>
             </>
           )}

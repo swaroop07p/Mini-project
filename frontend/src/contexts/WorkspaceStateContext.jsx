@@ -77,6 +77,35 @@ export function WorkspaceStateProvider({ children }) {
   const resetBatchPaperState = useCallback(() => setBatchPaperState(INITIAL_BATCH_PAPER_STATE), []);
   const resetLabState = useCallback(() => setLabState(INITIAL_LAB_STATE), []);
 
+  /** Wipes only the active Cognitive Lab feature tab while preserving the other 5 features. */
+  const resetLabFeature = useCallback((featureId) => {
+    const patches = {
+      robustness: { robQuestion: '', robResult: null },
+      progression: {
+        progTopic: '',
+        progBranch: INITIAL_LAB_STATE.progBranch,
+        progSubject: INITIAL_LAB_STATE.progSubject,
+        progResult: null,
+      },
+      upgrader: { upgQuestion: '', upgBranch: '', upgSubject: '', upgResult: null },
+      decompose: { decQuestion: '', decResult: null },
+      blueprint: {
+        bpTitle: INITIAL_LAB_STATE.bpTitle,
+        bpBranch: INITIAL_LAB_STATE.bpBranch,
+        bpSubject: INITIAL_LAB_STATE.bpSubject,
+        bpTotalMarks: INITIAL_LAB_STATE.bpTotalMarks,
+        bpTotalQs: INITIAL_LAB_STATE.bpTotalQs,
+        bpTargets: INITIAL_LAB_STATE.bpTargets,
+        bpResult: null,
+      },
+      similarity: { simQuestion: '', simResult: null },
+    };
+    const patch = patches[featureId];
+    if (patch) {
+      setLabState((prev) => ({ ...prev, ...patch }));
+    }
+  }, []);
+
   const resetAllWorkspace = useCallback(() => {
     setGuestState(INITIAL_GUEST_STATE);
     setSingleState(INITIAL_SINGLE_STATE);
@@ -110,6 +139,7 @@ export function WorkspaceStateProvider({ children }) {
         labState,
         setLabState,
         resetLabState,
+        resetLabFeature,
         resetAllWorkspace,
       }}
     >

@@ -24,6 +24,7 @@ import { useWorkspaceState } from '../contexts/WorkspaceStateContext';
 import { publicApi, getErrorMessage } from '../services/api';
 import { BLOOM_LEVELS, SAMPLE_QUESTIONS } from '../utils/bloom';
 import PredictionResultCard from '../components/PredictionResultCard';
+import AuroraButton from '../components/AuroraButton';
 
 export default function HomePage() {
   const { isAuthenticated, user, capabilities } = useAuth();
@@ -83,7 +84,7 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col app-canvas-backdrop">
       {/* Adaptive Frosted Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#080d1c]/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-[#1c212b]/85 backdrop-blur-xl">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 via-indigo-600 to-teal-500 flex items-center justify-center text-white shadow-glow">
@@ -93,7 +94,7 @@ export default function HomePage() {
               <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
                 Question Intelligence System
               </span>
-              <span className="hidden md:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#131d33] border border-slate-200/80 dark:border-slate-700/80 text-slate-600 dark:text-indigo-300">
+              <span className="hidden md:inline-block ml-2 text-[11px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#2a3140] border border-slate-200/80 dark:border-slate-600/80 text-slate-600 dark:text-indigo-300">
                 v{capabilities?.version || '2.0.0'}
               </span>
             </div>
@@ -115,28 +116,30 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            <button
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="sm"
+              hueOffset={5}
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white/80 dark:bg-[#111930] text-slate-700 dark:text-slate-200 hover:border-brand-400 dark:hover:border-indigo-400/50 transition-all text-xs font-semibold"
             >
               {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-brand-600" />}
-            </button>
+            </AuroraButton>
 
             {isAuthenticated ? (
-              <Link to="/dashboard" className="btn-primary text-xs sm:text-sm">
+              <AuroraButton to="/dashboard" variant="primary" size="sm" hueOffset={0}>
                 Workspace ({user?.name?.split(' ')[0]})
                 <ArrowRight className="w-4 h-4" />
-              </Link>
+              </AuroraButton>
             ) : (
               <>
-                <Link to="/login" className="btn-secondary text-xs sm:text-sm">
+                <AuroraButton to="/login" variant="secondary" size="sm" hueOffset={2}>
                   Login
-                </Link>
-                <Link to="/signup" className="btn-primary text-xs sm:text-sm">
+                </AuroraButton>
+                <AuroraButton to="/signup" variant="primary" size="sm" hueOffset={0}>
                   Sign Up
-                </Link>
+                </AuroraButton>
               </>
             )}
           </div>
@@ -145,7 +148,7 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* Hero & Live Public Analyzer */}
-        <section id="analyzer" className="relative py-10 sm:py-14 px-4 sm:px-6 overflow-hidden bg-dot-grid">
+        <section id="analyzer" className="relative py-10 sm:py-14 px-4 sm:px-6 overflow-hidden">
           <div className="max-w-6xl mx-auto space-y-8 relative">
             <div className="text-center max-w-3xl mx-auto space-y-4">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50/90 dark:bg-indigo-500/15 border border-brand-200/80 dark:border-indigo-400/30 text-brand-700 dark:text-indigo-200 text-xs font-bold shadow-sm">
@@ -179,15 +182,17 @@ export default function HomePage() {
                   <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mr-1">
                     Try sample:
                   </span>
-                  {SAMPLE_QUESTIONS.map((s) => (
-                    <button
+                  {SAMPLE_QUESTIONS.map((s, sIdx) => (
+                    <AuroraButton
                       key={s.label}
                       type="button"
+                      variant="secondary"
+                      size="2xs"
+                      hueOffset={sIdx}
                       onClick={() => applySample(s)}
-                      className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 dark:bg-slate-800 dark:hover:bg-brand-950/60 dark:text-slate-300 dark:hover:text-brand-300 border border-slate-200 dark:border-slate-700 transition-colors"
                     >
                       {s.label}
-                    </button>
+                    </AuroraButton>
                   ))}
                 </div>
               </div>
@@ -279,19 +284,27 @@ export default function HomePage() {
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
                     {(questionText || result) && (
-                      <button
+                      <AuroraButton
                         type="button"
+                        variant="secondary"
+                        tone="rose"
+                        size="sm"
+                        hueOffset={5}
                         onClick={handleClearGuest}
-                        className="btn-secondary text-xs text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         Clear &amp; Reset
-                      </button>
+                      </AuroraButton>
                     )}
-                    <button type="submit" disabled={analyzing} className="btn-primary px-6">
+                    <AuroraButton
+                      type="submit"
+                      disabled={analyzing}
+                      size="md"
+                      hueOffset={2}
+                    >
                       <Sparkles className="w-4 h-4" aria-hidden="true" />
                       {analyzing ? 'Running ML Inference...' : 'Analyze Cognitive Demand'}
-                    </button>
+                    </AuroraButton>
                   </div>
                 </div>
               </form>
@@ -303,7 +316,7 @@ export default function HomePage() {
         </section>
 
         {/* How It Works */}
-        <section id="how-it-works" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#090f20]/70">
+        <section id="how-it-works" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-700/75 bg-white/35 dark:bg-[#1f2531]/65 backdrop-blur-[2px]">
           <div className="max-w-6xl mx-auto space-y-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -346,7 +359,7 @@ export default function HomePage() {
                     <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-md bg-brand-50 dark:bg-indigo-500/15 text-brand-700 dark:text-indigo-300 border border-brand-200/60 dark:border-indigo-500/30">
                       STEP {item.step}
                     </span>
-                    <div className="p-2 rounded-xl bg-slate-100 dark:bg-[#131d33] text-brand-600 dark:text-indigo-400">
+                    <div className="p-2 rounded-xl bg-slate-100 dark:bg-[#2d3546] text-brand-600 dark:text-indigo-400">
                       <item.icon className="w-4 h-4" aria-hidden="true" />
                     </div>
                   </div>
@@ -395,7 +408,7 @@ export default function HomePage() {
         </section>
 
         {/* Supported Domains & Educator Tools */}
-        <section id="domains" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-[#090f20]/70">
+        <section id="domains" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-700/75 bg-white/35 dark:bg-[#1f2531]/65 backdrop-blur-[2px]">
           <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
             <div className="space-y-4">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -442,14 +455,19 @@ export default function HomePage() {
                 ))}
               </ul>
               <div className="flex flex-wrap gap-3 pt-2">
-                <Link to={isAuthenticated ? '/dashboard' : '/signup'} className="btn-primary">
+                <AuroraButton
+                  to={isAuthenticated ? '/dashboard' : '/signup'}
+                  variant="primary"
+                  size="md"
+                  hueOffset={1}
+                >
                   {isAuthenticated ? 'Go to Dashboard' : 'Create Free Educator Account'}
                   <ArrowRight className="w-4 h-4" />
-                </Link>
+                </AuroraButton>
                 {!isAuthenticated && (
-                  <Link to="/login" className="btn-secondary">
+                  <AuroraButton to="/login" variant="secondary" size="md" hueOffset={3}>
                     Sign In
-                  </Link>
+                  </AuroraButton>
                 )}
               </div>
             </div>
@@ -458,7 +476,7 @@ export default function HomePage() {
       </main>
 
       {/* Attribution & Limitations Footer (prompt.md Section 7.5 & 25.1) */}
-      <footer className="border-t border-slate-200/80 dark:border-slate-800/80 py-8 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-[#050811]">
+      <footer className="border-t border-slate-200/80 dark:border-slate-700/80 py-8 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-[#181c25]/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="font-semibold text-slate-700 dark:text-slate-300">

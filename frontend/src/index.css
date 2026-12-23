@@ -6,21 +6,21 @@
   color-scheme: light dark;
   --scrollbar-track: #e8eef7;
   --scrollbar-thumb: #b6c3d6;
-  --app-canvas-bg: #f4f7fc;
-  --app-card-bg: #ffffff;
-  --app-muted-bg: #f1f5fc;
+  --app-canvas-bg: transparent;
+  --app-card-bg: rgba(255, 255, 255, 0.84);
+  --app-muted-bg: rgba(241, 245, 252, 0.78);
   --app-border: rgba(15, 23, 42, 0.09);
   --app-rim: rgba(255, 255, 255, 0.85);
 }
 
 .dark {
-  --scrollbar-track: #0b1121;
-  --scrollbar-thumb: #2b3a5c;
-  --app-canvas-bg: #060a15;
-  --app-card-bg: rgba(13, 20, 38, 0.86);
-  --app-muted-bg: rgba(20, 30, 56, 0.72);
-  --app-border: rgba(148, 163, 184, 0.14);
-  --app-rim: rgba(255, 255, 255, 0.055);
+  --scrollbar-track: #1b202b;
+  --scrollbar-thumb: #475569;
+  --app-canvas-bg: transparent;
+  --app-card-bg: rgba(38, 44, 56, 0.9);
+  --app-muted-bg: rgba(51, 59, 75, 0.88);
+  --app-border: rgba(148, 163, 184, 0.24);
+  --app-rim: rgba(255, 255, 255, 0.08);
 }
 
 html {
@@ -83,20 +83,13 @@ html {
   animation: fadeIn 0.22s ease-out both;
 }
 
-/* Ambient atmospheric depth canvas (replaces flat black/gray background) */
+/* Page canvas wrapper sits transparently over the interactive HoneycombBackground canvas */
 .app-canvas-backdrop {
-  background-color: var(--app-canvas-bg);
-  background-image:
-    radial-gradient(ellipse 75% 40% at 25% 0%, rgba(99, 102, 241, 0.07), transparent 65%),
-    radial-gradient(ellipse 60% 35% at 88% 8%, rgba(20, 184, 166, 0.055), transparent 60%);
+  background-color: transparent;
 }
 
 .dark .app-canvas-backdrop {
-  background-color: #060a15;
-  background-image:
-    radial-gradient(ellipse 80% 45% at 20% -5%, rgba(99, 102, 241, 0.17), transparent 62%),
-    radial-gradient(ellipse 65% 40% at 88% 8%, rgba(20, 184, 166, 0.11), transparent 58%),
-    radial-gradient(ellipse 50% 45% at 50% 100%, rgba(56, 189, 248, 0.06), transparent 60%);
+  background-color: transparent;
 }
 
 /* Subtle dot-grid accent overlay for hero/dropzone surfaces */
@@ -113,6 +106,8 @@ html {
 @layer components {
   .surface-card {
     background-color: var(--app-card-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border: 1px solid var(--app-border);
     box-shadow:
       inset 0 1px 0 var(--app-rim),
@@ -123,9 +118,10 @@ html {
 
   .dark .surface-card {
     backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 14px 36px -14px rgba(2, 6, 23, 0.8);
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 12px 30px -10px rgba(0, 0, 0, 0.55);
   }
 
   .surface-muted {
@@ -136,7 +132,9 @@ html {
   }
 
   .page-banner {
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.96), rgba(244, 247, 255, 0.92));
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(244, 247, 255, 0.78));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(99, 102, 241, 0.14);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.9),
@@ -147,14 +145,14 @@ html {
   .dark .page-banner {
     background: linear-gradient(
       135deg,
-      rgba(15, 23, 45, 0.92) 0%,
-      rgba(17, 27, 52, 0.84) 55%,
-      rgba(13, 28, 46, 0.88) 100%
+      rgba(44, 51, 66, 0.92) 0%,
+      rgba(50, 58, 76, 0.86) 55%,
+      rgba(41, 49, 64, 0.9) 100%
     );
-    border: 1px solid rgba(129, 140, 248, 0.22);
+    border: 1px solid rgba(148, 163, 184, 0.28);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 16px 36px -16px rgba(0, 0, 0, 0.78);
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 14px 32px -12px rgba(0, 0, 0, 0.55);
   }
 
   .kpi-card {
@@ -169,12 +167,12 @@ html {
   }
 
   .input-field {
-    @apply w-full rounded-xl border border-slate-300/90 dark:border-slate-700/75 bg-white dark:bg-[#080d1c] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-150 focus:border-brand-500 dark:focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:focus:ring-indigo-500/20 hover:border-slate-400 dark:hover:border-slate-600 disabled:opacity-60;
+    @apply w-full rounded-xl border border-slate-300/90 dark:border-slate-600/80 bg-white dark:bg-[#191e28] px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-all duration-150 focus:border-brand-500 dark:focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-brand-500/15 dark:focus:ring-indigo-500/20 hover:border-slate-400 dark:hover:border-slate-500 disabled:opacity-60;
     box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
   }
 
   .dark .input-field {
-    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.28), 0 1px 0 rgba(255, 255, 255, 0.05);
   }
 
   .btn-primary {
@@ -192,7 +190,7 @@ html {
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300/90 dark:border-slate-700/75 bg-white dark:bg-[#111930] hover:bg-slate-50 dark:hover:bg-[#172342] hover:border-slate-400 dark:hover:border-indigo-400/50 text-slate-700 dark:text-slate-100 font-semibold text-sm px-4 py-2.5 min-h-[42px] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300/90 dark:border-slate-600/80 bg-white dark:bg-[#2d3444] hover:bg-slate-50 dark:hover:bg-[#353d50] hover:border-slate-400 dark:hover:border-indigo-400/50 text-slate-700 dark:text-slate-100 font-semibold text-sm px-4 py-2.5 min-h-[42px] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none;
     box-shadow: inset 0 1px 0 var(--app-rim), 0 1px 2px rgba(15, 23, 42, 0.04);
   }
 
@@ -201,7 +199,7 @@ html {
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-800/70 hover:text-slate-900 dark:hover:text-white font-medium text-sm px-3 py-2 transition-colors;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700/70 hover:text-slate-900 dark:hover:text-white font-medium text-sm px-3 py-2 transition-colors;
   }
 
   .pill-tab {
@@ -216,7 +214,7 @@ html {
   }
 
   .pill-tab-idle {
-    @apply bg-white dark:bg-[#10182e] text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700/75 hover:border-brand-300 dark:hover:border-indigo-500/40 hover:text-slate-900 dark:hover:text-white;
+    @apply bg-white dark:bg-[#2a3140] text-slate-600 dark:text-slate-200 border-slate-200/90 dark:border-slate-600/75 hover:border-brand-300 dark:hover:border-indigo-400/50 hover:text-slate-900 dark:hover:text-white;
   }
 }
 
@@ -493,5 +491,22 @@ dialog::backdrop {
   }
   .qp-page-break-label {
     display: none !important;
+  }
+}
+
+/* Aurora Shimmer Button animation */
+@keyframes aurora-shimmer-spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.aurora-shimmer-rotor {
+  animation: aurora-shimmer-spin var(--shimmer-duration, 2.4s) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-shimmer-rotor {
+    animation: none;
   }
 }

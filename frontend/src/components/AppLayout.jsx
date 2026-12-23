@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react';
 import { DockSidebarNav, FloatingDockTooltip } from './DockNav';
+import AuroraButton from './AuroraButton';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -139,7 +140,7 @@ export default function AppLayout() {
             {user?.name?.[0] || 'U'}
           </div>
         ) : (
-          <div className="px-3 py-2.5 rounded-xl bg-slate-100/90 dark:bg-[#111930] border border-slate-200/70 dark:border-slate-700/60 flex items-center gap-3">
+          <div className="px-3 py-2.5 rounded-xl bg-slate-100/90 dark:bg-[#2c3342] border border-slate-200/70 dark:border-slate-600/70 flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-brand-600 to-teal-500 text-white flex items-center justify-center text-xs font-bold shrink-0 uppercase shadow-sm">
               {user?.name?.[0] || 'U'}
             </div>
@@ -153,26 +154,40 @@ export default function AppLayout() {
             </div>
           </div>
         )}
-        <button
-          ref={collapsed ? logoutBtnRef : undefined}
-          type="button"
-          onClick={handleLogout}
-          onMouseEnter={() => {
-            if (collapsed && logoutBtnRef.current) {
-              setLogoutRect(logoutBtnRef.current.getBoundingClientRect());
-              setLogoutHover(true);
-            }
-          }}
-          onMouseLeave={() => setLogoutHover(false)}
-          aria-label="Sign Out"
-          className={`w-full flex items-center justify-center rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors ${collapsed ? 'p-2.5' : 'gap-2 px-3 py-2'
-            }`}
-        >
-          <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
-          {!collapsed && <span>Sign Out</span>}
-        </button>
-        {collapsed && (
-          <FloatingDockTooltip anchorRect={logoutRect} visible={logoutHover} label="Sign Out" />
+        {collapsed ? (
+          <>
+            <button
+              ref={logoutBtnRef}
+              type="button"
+              onClick={handleLogout}
+              onMouseEnter={() => {
+                if (logoutBtnRef.current) {
+                  setLogoutRect(logoutBtnRef.current.getBoundingClientRect());
+                  setLogoutHover(true);
+                }
+              }}
+              onMouseLeave={() => setLogoutHover(false)}
+              aria-label="Sign Out"
+              className="w-full flex items-center justify-center rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors p-2.5"
+            >
+              <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+            </button>
+            <FloatingDockTooltip anchorRect={logoutRect} visible={logoutHover} label="Sign Out" />
+          </>
+        ) : (
+          <AuroraButton
+            type="button"
+            variant="secondary"
+            tone="rose"
+            size="sm"
+            hueOffset={5}
+            onClick={handleLogout}
+            aria-label="Sign Out"
+            className="w-full"
+          >
+            <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Sign Out</span>
+          </AuroraButton>
         )}
       </div>
     </div>
@@ -182,7 +197,7 @@ export default function AppLayout() {
     <div className="min-h-screen flex app-canvas-backdrop">
       {/* Desktop Fixed / Collapsible Icon-Rail Sidebar (z-40 sits cleanly above header/sections) */}
       <aside
-        className={`hidden lg:block shrink-0 z-40 border-r border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-[#090f20]/90 backdrop-blur-xl sticky top-0 h-screen transition-[width] duration-200 ${
+        className={`hidden lg:block shrink-0 z-40 border-r border-slate-200/80 dark:border-slate-700/80 bg-white/80 dark:bg-[#1e232d]/90 backdrop-blur-xl sticky top-0 h-screen transition-[width] duration-200 ${
           sidebarCollapsed ? 'w-[72px]' : 'w-60'
         }`}
       >
@@ -196,7 +211,7 @@ export default function AppLayout() {
             className="fixed inset-0 bg-slate-950/60 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-[#0b1121] border-r border-slate-800/60 h-full shadow-2xl z-10">
+          <aside className="relative w-72 max-w-[85vw] bg-white dark:bg-[#212733] border-r border-slate-700/70 h-full shadow-2xl z-10">
             <NavContent collapsed={false} />
           </aside>
         </div>
@@ -204,7 +219,7 @@ export default function AppLayout() {
 
       {/* Main Content Area (Full fluid width with even padding across all pages) */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-30 h-13 py-2 px-3 sm:px-5 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-[#080d1c]/80 backdrop-blur-xl flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-13 py-2 px-3 sm:px-5 border-b border-slate-200/80 dark:border-slate-700/80 bg-white/70 dark:bg-[#1c212b]/85 backdrop-blur-xl flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -221,14 +236,16 @@ export default function AppLayout() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link to="/" className="btn-ghost text-xs">
+            <AuroraButton to="/" variant="secondary" size="sm" hueOffset={2}>
               Public Home
-            </Link>
-            <button
+            </AuroraButton>
+            <AuroraButton
               type="button"
+              variant="secondary"
+              size="sm"
+              hueOffset={5}
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200/90 dark:border-slate-700/80 bg-white/80 dark:bg-[#111930] text-slate-700 dark:text-slate-200 hover:border-brand-400 dark:hover:border-indigo-400/50 transition-all text-xs font-semibold shadow-sm"
             >
               {theme === 'dark' ? (
                 <>
@@ -241,7 +258,7 @@ export default function AppLayout() {
                   <span className="hidden sm:inline">Dark</span>
                 </>
               )}
-            </button>
+            </AuroraButton>
           </div>
         </header>
 

@@ -33,7 +33,7 @@ export function FloatingDockTooltip({ anchorRect, visible, label }) {
             zIndex: 9999,
             pointerEvents: 'none',
           }}
-          className="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white/95 dark:bg-[#0d1428]/95 text-slate-900 dark:text-white border border-slate-200/90 dark:border-indigo-400/30 shadow-xl backdrop-blur-md flex items-center gap-2"
+          className="px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap bg-white/95 dark:bg-[#28303e]/95 text-slate-900 dark:text-white border border-slate-200/90 dark:border-slate-500/50 shadow-xl backdrop-blur-md flex items-center gap-2"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-gradient-to-r from-brand-500 to-teal-400 shrink-0" />
           <span>{label}</span>
@@ -141,7 +141,7 @@ function DockSidebarItem({ item, mouseY, collapsed, onNavigate }) {
               className={`relative flex items-center justify-center rounded-2xl transition-colors ${
                 isActive
                   ? 'bg-gradient-to-br from-brand-600 via-indigo-600 to-teal-500 text-white shadow-glow'
-                  : 'bg-slate-100/90 dark:bg-[#131d33] text-slate-600 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700/75 hover:border-brand-400/70 dark:hover:border-indigo-400/60 hover:text-brand-600 dark:hover:text-white'
+                  : 'bg-slate-100/90 dark:bg-[#2b3343] text-slate-600 dark:text-slate-200 border border-slate-200/80 dark:border-slate-600/80 hover:border-brand-400/70 dark:hover:border-indigo-400/60 hover:text-brand-600 dark:hover:text-white'
               }`}
             >
               <motion.div
@@ -174,8 +174,8 @@ function DockSidebarItem({ item, mouseY, collapsed, onNavigate }) {
           transition={{ type: 'spring', stiffness: 320, damping: 22 }}
           className={`relative flex items-center gap-2.5 px-2.5 rounded-xl text-sm font-medium transition-colors ${
             isActive
-              ? 'bg-gradient-to-r from-brand-500/15 to-indigo-500/5 text-brand-700 dark:from-indigo-500/20 dark:to-cyan-500/10 dark:text-indigo-200 font-semibold border border-brand-300/60 dark:border-indigo-400/35 shadow-sm'
-              : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100/90 dark:hover:bg-[#121c33]/85 hover:text-slate-900 dark:hover:text-white border border-transparent hover:border-slate-200/70 dark:hover:border-slate-700/60'
+              ? 'bg-gradient-to-r from-brand-500/15 to-indigo-500/5 text-brand-700 dark:from-indigo-500/25 dark:to-cyan-500/10 dark:text-indigo-200 font-semibold border border-brand-300/60 dark:border-indigo-400/40 shadow-sm'
+              : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100/90 dark:hover:bg-[#2b3343]/90 hover:text-slate-900 dark:hover:text-white border border-transparent hover:border-slate-200/70 dark:hover:border-slate-600/70'
           }`}
         >
           {isActive && (
@@ -187,7 +187,7 @@ function DockSidebarItem({ item, mouseY, collapsed, onNavigate }) {
             className={`rounded-xl flex items-center justify-center shrink-0 transition-colors ${
               isActive
                 ? 'bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-sm'
-                : 'bg-slate-100 dark:bg-[#131d33] text-slate-600 dark:text-slate-300'
+                : 'bg-slate-100 dark:bg-[#2c3444] text-slate-600 dark:text-slate-200'
             }`}
           >
             <motion.div

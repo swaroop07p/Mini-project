@@ -9,6 +9,7 @@ import AppLayout from './components/AppLayout';
 import HomePage from './pages/HomePage';
 import LoginPage from './pages/LoginPage';
 import SignupPage from './pages/SignupPage';
+import HoneycombBackground from './components/HoneycombBackground';
 
 // Lazy-loaded authenticated modules for fast initial homepage load & lag-free navigation
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -34,9 +35,11 @@ function PageLoader() {
 export default function App() {
   return (
     <ThemeProvider>
+      <HoneycombBackground />
       <AuthProvider>
         <WorkspaceStateProvider>
-          <BrowserRouter>
+          <div className="relative z-10 min-h-screen">
+            <BrowserRouter>
             <Routes>
               {/* Public First Route (Homepage + Guest Analyzer) */}
               <Route path="/" element={<HomePage />} />
@@ -142,6 +145,7 @@ export default function App() {
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>
+        </div>
         </WorkspaceStateProvider>
       </AuthProvider>
     </ThemeProvider>

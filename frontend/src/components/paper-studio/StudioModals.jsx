@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { X, FolderOpen, Trash2, Plus, LayoutTemplate, Check, SlidersHorizontal } from 'lucide-react';
 import { TEMPLATE_DEFINITIONS } from '../../utils/paperTemplates';
+import AuroraButton from '../AuroraButton';
 
 /**
  * Reusable accessible native <dialog> wrapper following modern-web-guidance:
@@ -61,7 +62,7 @@ function NativeDialog({ open, onClose, labelledBy, maxWidth = 'max-w-3xl', child
       ref={ref}
       closedby="any"
       aria-labelledby={labelledBy}
-      className={`w-[calc(100%-2rem)] ${maxWidth} rounded-2xl bg-white dark:bg-[#0d1426] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-indigo-500/25 shadow-2xl p-0 backdrop:bg-[#030712]/70`}
+      className={`w-[calc(100%-2rem)] ${maxWidth} rounded-2xl bg-white dark:bg-[#252b37] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-slate-600/80 shadow-2xl p-0 backdrop:bg-slate-900/65`}
     >
       {open ? children : null}
     </dialog>
@@ -90,17 +91,18 @@ export function SavedPapersModal({
             </h1>
           </div>
           <div className="flex items-center gap-2">
-            <button
+            <AuroraButton
               type="button"
               onClick={() => {
                 onClose();
                 onCreateNew();
               }}
-              className="btn-primary py-1.5 px-3 min-h-[34px] text-xs"
+              size="xs"
+              hueOffset={2}
             >
               <Plus className="w-3.5 h-3.5" />
               New Paper
-            </button>
+            </AuroraButton>
             <button
               type="button"
               onClick={onClose}
@@ -154,37 +156,43 @@ export function SavedPapersModal({
 
                   <div className="flex items-center gap-1.5 shrink-0">
                     {!isCurrent && (
-                      <button
+                      <AuroraButton
                         type="button"
+                        size="xs"
+                        hueOffset={3}
                         onClick={() => {
                           onSelectDoc(doc.id);
                           onClose();
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90"
                       >
                         Open
-                      </button>
+                      </AuroraButton>
                     )}
 
                     {confirmDeleteId === doc.id ? (
-                      <div className="flex items-center gap-1">
-                        <button
+                      <div className="flex items-center gap-1.5">
+                        <AuroraButton
                           type="button"
+                          variant="secondary"
+                          tone="rose"
+                          size="xs"
+                          hueOffset={5}
                           onClick={() => {
                             onDeleteDoc(doc.id);
                             setConfirmDeleteId(null);
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold"
                         >
                           Confirm
-                        </button>
-                        <button
+                        </AuroraButton>
+                        <AuroraButton
                           type="button"
+                          variant="secondary"
+                          size="xs"
+                          hueOffset={0}
                           onClick={() => setConfirmDeleteId(null)}
-                          className="px-2 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs"
                         >
                           Cancel
-                        </button>
+                        </AuroraButton>
                       </div>
                     ) : (
                       <button
@@ -419,12 +427,12 @@ export function TemplatePickerModal({
         </div>
 
         <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
-          <button type="button" onClick={onClose} className="btn-secondary py-2 px-4 min-h-[38px] text-xs">
+          <AuroraButton type="button" variant="secondary" size="sm" hueOffset={5} onClick={onClose}>
             Cancel
-          </button>
-          <button type="submit" className="btn-primary py-2 px-5 min-h-[38px] text-xs">
+          </AuroraButton>
+          <AuroraButton type="submit" size="sm" hueOffset={2}>
             {mode === 'new' ? 'Create Question Paper' : 'Apply Selected Template'}
-          </button>
+          </AuroraButton>
         </div>
       </form>
     </NativeDialog>
@@ -603,9 +611,9 @@ export function PaperSettingsModal({
         </div>
 
         <div className="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 flex justify-end">
-          <button type="button" onClick={onClose} className="btn-primary py-2 px-5 min-h-[38px] text-xs">
+          <AuroraButton type="button" size="sm" hueOffset={3} onClick={onClose}>
             Done
-          </button>
+          </AuroraButton>
         </div>
       </div>
     </NativeDialog>
@@ -659,7 +667,7 @@ export function MobileQuestionsDrawer({ open, onClose, children }) {
       ref={ref}
       closedby="any"
       aria-label="Analyzed Questions Drawer"
-      className="fixed inset-y-0 right-0 ml-auto mr-0 my-0 h-[100dvh] max-h-none w-[min(92vw,390px)] rounded-none rounded-l-2xl bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 p-0 shadow-2xl"
+      className="fixed inset-y-0 right-0 ml-auto mr-0 my-0 h-[100dvh] max-h-none w-[min(92vw,390px)] rounded-none rounded-l-2xl bg-white dark:bg-[#242a36] border-l border-slate-200 dark:border-slate-700/80 p-0 shadow-2xl"
     >
       {open ? children : null}
     </dialog>

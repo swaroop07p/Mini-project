@@ -11,6 +11,7 @@ import {
 } from '../services/api';
 import PredictionResultCard from '../components/PredictionResultCard';
 import FeedbackModal from '../components/FeedbackModal';
+import AuroraButton from '../components/AuroraButton';
 
 export default function SingleAnalyzerPage() {
   const { capabilities } = useAuth();
@@ -117,14 +118,17 @@ export default function SingleAnalyzerPage() {
         </div>
 
         {(questionText || result) && (
-          <button
+          <AuroraButton
             type="button"
+            variant="secondary"
+            tone="rose"
+            size="sm"
+            hueOffset={5}
             onClick={handleClear}
-            className="btn-secondary text-xs text-rose-600 dark:text-rose-400 border-rose-200 dark:border-rose-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30"
           >
             <RotateCcw className="w-4 h-4" />
             Clear &amp; Re-analyze
-          </button>
+          </AuroraButton>
         )}
       </div>
 
@@ -212,10 +216,10 @@ export default function SingleAnalyzerPage() {
             <span>Save result to my analysis history</span>
           </label>
 
-          <button type="submit" disabled={loading} className="btn-primary px-6">
+          <AuroraButton type="submit" disabled={loading} size="md" hueOffset={1}>
             <Search className="w-4 h-4" />
             {loading ? 'Analyzing...' : 'Analyze Question'}
-          </button>
+          </AuroraButton>
         </div>
       </form>
 
@@ -255,15 +259,17 @@ export default function SingleAnalyzerPage() {
                   Checks structural clarity and scans your Question Bank &amp; History for exact or semantic duplicates.
                 </p>
               </div>
-              <button
+              <AuroraButton
                 type="button"
+                variant="secondary"
+                size="sm"
+                hueOffset={3}
                 onClick={handleCheckQualityAndDuplicates}
                 disabled={qualityLoading}
-                className="btn-secondary text-xs"
               >
                 <Sparkles className="w-4 h-4" />
                 {qualityLoading ? 'Scanning...' : 'Run Quality & Duplicate Check'}
-              </button>
+              </AuroraButton>
             </div>
 
             {qualityData && (

@@ -27,6 +27,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { BLOOM_LEVELS } from '../utils/bloom';
 import { BloomBadge, StatusBadge } from '../components/BloomBadge';
 import { ChartTooltip, useChartTheme } from '../components/ChartUI';
+import AuroraButton from '../components/AuroraButton';
 
 export default function DashboardPage() {
   const { user } = useAuth();
@@ -80,17 +81,17 @@ export default function DashboardPage() {
             </p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 flex-wrap">
           {user?.role === 'teacher' && (
-            <Link to="/paper-studio" className="btn-secondary text-xs sm:text-sm">
+            <AuroraButton to="/paper-studio" variant="secondary" size="sm" hueOffset={2}>
               <ScrollText className="w-4 h-4 text-brand-600 dark:text-indigo-400" />
               Open Paper Studio
-            </Link>
+            </AuroraButton>
           )}
-          <Link to="/analyze" className="btn-primary text-xs sm:text-sm">
+          <AuroraButton to="/analyze" variant="primary" size="sm" hueOffset={0}>
             <Search className="w-4 h-4" />
             New Question Analysis
-          </Link>
+          </AuroraButton>
         </div>
       </div>
 
@@ -216,10 +217,10 @@ export default function DashboardPage() {
                 Actual question counts across the 6 Revised Bloom levels
               </p>
             </div>
-            <Link to="/analytics" className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline flex items-center gap-1">
+            <AuroraButton to="/analytics" variant="secondary" size="xs" hueOffset={4}>
               <BarChart3 className="w-3.5 h-3.5" />
               Deep Analytics
-            </Link>
+            </AuroraButton>
           </div>
 
           {(dashboard?.total_questions_analyzed || 0) === 0 && !loading ? (
@@ -278,7 +279,7 @@ export default function DashboardPage() {
                         {count} ({pct}%)
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-slate-100 dark:bg-[#080d1a] border border-slate-200/40 dark:border-slate-800 overflow-hidden">
+                    <div className="h-2 rounded-full bg-slate-100 dark:bg-[#191e28] border border-slate-200/40 dark:border-slate-600/70 overflow-hidden">
                       <div
                         className="h-full rounded-full bg-gradient-to-r from-brand-600 to-teal-400"
                         style={{ width: `${Math.max(4, pct)}%` }}
@@ -298,9 +299,9 @@ export default function DashboardPage() {
           <h2 className="text-base font-bold text-slate-900 dark:text-white">
             Recent Saved Single Analyses
           </h2>
-          <Link to="/history" className="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+          <AuroraButton to="/history" variant="secondary" size="xs" hueOffset={5}>
             View Full History
-          </Link>
+          </AuroraButton>
         </div>
 
         {recentHistory.length === 0 ? (

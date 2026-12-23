@@ -10,10 +10,12 @@ Combines:
 """
 import os
 import re
+from typing import Optional
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.pipeline import Pipeline
 from ml.preprocessing import clean_question_text
 from ml.engineering_taxonomy import ENGINEERING_TAXONOMY
@@ -139,7 +141,7 @@ class EngineeringClassifier:
                 ("physics", "FIRST_YEAR", "Engineering Physics"),
                 ("mathematics", "FIRST_YEAR", "Engineering Mathematics"),
             ]:
-                sub_rows = cog_df[cog_df["subject"] == cog_subj]["question_text"].head(15)
+                sub_rows = list(cog_df[cog_df["subject"] == cog_subj]["question_text"])[:15]
                 for q in sub_rows:
                     all_texts.append(q)
                     all_branches.append(branch_map)
@@ -219,7 +221,7 @@ class EngineeringClassifier:
                     matched_words.add(kw_l)
         return float(min(score, 1.0))
 
-    def predict(self, question_text: str, user_branch: str = None, user_subject: str = None) -> dict:
+    def predict(self, question_text: str, user_branch: Optional[str] = None, user_subject: Optional[str] = None) -> dict:
         """
         Predicts Engineering Branch, Subject, and Syllabus Topic jointly with strict hierarchy consistency.
         """
@@ -228,7 +230,7 @@ class EngineeringClassifier:
 
         # Subject TF-IDF profile similarity
         q_vec = self.profile_vectorizer.transform([cleaned])
-        sim_scores = (self.subject_tfidf_matrix * q_vec.T).toarray().flatten()
+        sim_scores = cosine_similarity(self.subject_tfidf_matrix, q_vec).flatten()
         max_sim = float(np.max(sim_scores)) if len(sim_scores) > 0 else 0.0
 
         # Check explicit domain keyword hits across all subjects
@@ -269,7 +271,7 @@ class EngineeringClassifier:
         subj_probs = self.subject_pipeline.predict_proba([cleaned])[0]
         subj_classes = list(self.subject_pipeline.classes_)
 
-        forced_branch = user_branch.upper() if has_user_branch else None
+        forced_branch: Optional[str] = user_branch.upper() if (has_user_branch and user_branch is not None) else None
 
         candidate_subjects = []
         for idx, s_name in enumerate(self.subject_names_list):
@@ -299,22 +301,22 @@ class EngineeringClassifier:
 
         candidate_subjects.sort(key=lambda x: x["score"], reverse=True)
 
-        if has_user_subject:
-            active_subject = user_subject
+        if has_user_subject and user_subject is not None:
+            active_subject = str(user_subject)
             subj_conf = 1.0
         else:
             top_cand = candidate_subjects[0] if candidate_subjects else {"subject": subj_classes[int(np.argmax(subj_probs))], "score": 0.5}
-            active_subject = top_cand["subject"]
+            active_subject = str(top_cand["subject"])
             # Calibrate readable confidence relative to runner-up margin
             second_score = candidate_subjects[1]["score"] if len(candidate_subjects) > 1 else 0.0
             margin = max(top_cand["score"] - second_score, 0.0)
             subj_conf = float(min(max(0.45 + top_cand["score"] * 0.45 + margin * 0.35, 0.35), 0.99))
 
         # Guarantee Branch <-> Subject consistency
-        if has_user_branch:
-            active_branch = forced_branch
+        if has_user_branch and forced_branch is not None:
+            active_branch = str(forced_branch)
         else:
-            active_branch = self.subject_profiles.get(active_subject, {}).get("branch", "CSE")
+            active_branch = str(self.subject_profiles.get(active_subject, {}).get("branch", "CSE"))
 
         branch_full_name = ENGINEERING_TAXONOMY.get(active_branch, {}).get("name", active_branch)
         branch_conf = float(max(branch_prob_map.get(active_branch, 0.0), subj_conf * 0.92))
@@ -322,7 +324,7 @@ class EngineeringClassifier:
         # Topic Prediction strictly within active_subject (per-subject ML + keyword/TF-IDF blend)
         subject_topics = self.subject_profiles.get(active_subject, {}).get("topics", [])
         t_q_vec = self.topic_vectorizer.transform([cleaned])
-        t_sim_all = (self.topic_tfidf_matrix * t_q_vec.T).toarray().flatten()
+        t_sim_all = cosine_similarity(self.topic_tfidf_matrix, t_q_vec).flatten()
 
         ml_topic_probs = {}
         t_model = getattr(self, "subject_topic_models", {}).get(active_subject)

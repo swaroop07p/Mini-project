@@ -19,6 +19,7 @@ import {
 import { analyticsApi, getErrorMessage } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { ChartTooltip, useChartTheme } from '../components/ChartUI';
+import AuroraButton from '../components/AuroraButton';
 
 export default function ModelInsightsPage() {
   const { capabilities } = useAuth();
@@ -98,21 +99,27 @@ export default function ModelInsightsPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
+        <div className="flex flex-wrap items-center gap-2">
+          <AuroraButton
             type="button"
+            variant="secondary"
+            active={splitView === 'test_metrics'}
+            size="sm"
+            hueOffset={1}
             onClick={() => setSplitView('test_metrics')}
-            className={`pill-tab ${splitView === 'test_metrics' ? 'pill-tab-active' : 'pill-tab-idle'}`}
           >
             Official Test Split (n={audit?.row_counts?.test || 2636})
-          </button>
-          <button
+          </AuroraButton>
+          <AuroraButton
             type="button"
+            variant="secondary"
+            active={splitView === 'human_benchmark_metrics'}
+            size="sm"
+            hueOffset={4}
             onClick={() => setSplitView('human_benchmark_metrics')}
-            className={`pill-tab ${splitView === 'human_benchmark_metrics' ? 'pill-tab-active' : 'pill-tab-idle'}`}
           >
             Human Benchmark (n={audit?.row_counts?.human_annotated || 739})
-          </button>
+          </AuroraButton>
         </div>
       </div>
 

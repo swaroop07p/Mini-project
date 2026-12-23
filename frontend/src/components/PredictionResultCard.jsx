@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { BloomBadge, StatusBadge } from './BloomBadge';
 import { BLOOM_LEVELS, getBloomMeta } from '../utils/bloom';
+import AuroraButton from './AuroraButton';
 
 /**
  * Renders a complete structured prediction response conforming to prompt.md Section 14.4:
@@ -85,45 +86,53 @@ export default function PredictionResultCard({
         {(onSaveToBank || onOpenFeedback || onExportCsv || onExportPdf) && (
           <div className="flex flex-wrap items-center gap-2">
             {onSaveToBank && (
-              <button
+              <AuroraButton
                 type="button"
+                variant="secondary"
+                size="sm"
+                hueOffset={1}
                 onClick={onSaveToBank}
                 disabled={savingBank}
-                className="btn-secondary text-xs py-2 px-3 min-h-[36px]"
               >
                 <BookmarkPlus className="w-4 h-4 text-brand-600 dark:text-brand-400" aria-hidden="true" />
                 {savingBank ? 'Saving...' : 'Save to Bank'}
-              </button>
+              </AuroraButton>
             )}
             {onOpenFeedback && (
-              <button
+              <AuroraButton
                 type="button"
+                variant="secondary"
+                size="sm"
+                hueOffset={2}
                 onClick={onOpenFeedback}
-                className="btn-secondary text-xs py-2 px-3 min-h-[36px]"
               >
                 <Flag className="w-4 h-4 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                 Submit Correction
-              </button>
+              </AuroraButton>
             )}
             {onExportCsv && result.id && (
-              <button
+              <AuroraButton
                 type="button"
+                variant="secondary"
+                size="sm"
+                hueOffset={3}
                 onClick={onExportCsv}
-                className="btn-secondary text-xs py-2 px-3 min-h-[36px]"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 CSV
-              </button>
+              </AuroraButton>
             )}
             {onExportPdf && result.id && (
-              <button
+              <AuroraButton
                 type="button"
+                variant="secondary"
+                size="sm"
+                hueOffset={4}
                 onClick={onExportPdf}
-                className="btn-secondary text-xs py-2 px-3 min-h-[36px]"
               >
                 <Download className="w-3.5 h-3.5" aria-hidden="true" />
                 PDF
-              </button>
+              </AuroraButton>
             )}
           </div>
         )}
@@ -138,7 +147,7 @@ export default function PredictionResultCard({
               Dominant Cognitive Demand
             </span>
             {marks != null && (
-              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-white dark:bg-[#0b1121] border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-indigo-200">
+              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-white dark:bg-[#232936] border border-slate-200 dark:border-slate-600/80 text-slate-700 dark:text-indigo-200">
                 {marks} Marks
               </span>
             )}
@@ -173,7 +182,7 @@ export default function PredictionResultCard({
                 {confPct}%
               </span>
             </div>
-            <div className="h-2.5 rounded-full bg-slate-200/90 dark:bg-[#080d1a] border border-slate-300/40 dark:border-slate-700/60 overflow-hidden p-0.5">
+            <div className="h-2.5 rounded-full bg-slate-200/90 dark:bg-[#191e28] border border-slate-300/40 dark:border-slate-600/70 overflow-hidden p-0.5">
               <div
                 className="h-full rounded-full transition-all duration-500"
                 style={{
@@ -351,7 +360,7 @@ export default function PredictionResultCard({
       </div>
 
       {/* Responsible-Use Estimate Disclaimer */}
-      <div className="flex items-start gap-2.5 rounded-xl bg-slate-100/80 dark:bg-[#0b1224] border border-slate-200/80 dark:border-slate-800 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-400">
+      <div className="flex items-start gap-2.5 rounded-xl bg-slate-100/80 dark:bg-[#2e3545] border border-slate-200/80 dark:border-slate-600/70 px-3.5 py-2.5 text-xs text-slate-600 dark:text-slate-300">
         <Info className="w-4 h-4 shrink-0 mt-0.5 text-brand-500 dark:text-indigo-400" aria-hidden="true" />
         <span>
           {disclaimer ||

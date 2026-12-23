@@ -442,7 +442,7 @@ export default function StudioToolbar({
     <div
       role="toolbar"
       aria-label="Question paper formatting toolbar"
-      className="bg-slate-50/90 dark:bg-[#0b1121]/90 border border-slate-200/80 dark:border-slate-800/80 rounded-xl px-2.5 py-1.5 flex items-center flex-wrap gap-1 shadow-sm"
+      className="bg-slate-50/90 dark:bg-[#252b38]/95 border border-slate-200/80 dark:border-slate-700/80 rounded-xl px-2.5 py-1.5 flex items-center flex-wrap gap-1 shadow-sm"
     >
       {/* Undo / Redo */}
       <div className="flex items-center gap-0.5">

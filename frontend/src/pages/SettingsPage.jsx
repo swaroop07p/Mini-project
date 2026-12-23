@@ -87,8 +87,8 @@ export default function SettingsPage() {
           >
             <Moon className="w-5 h-5 text-indigo-400 shrink-0" />
             <div>
-              <div className="text-xs font-bold">Obsidian Sapphire</div>
-              <div className="text-[11px] opacity-75">Deep layered midnight workspace</div>
+              <div className="text-xs font-bold">Graphite Slate</div>
+              <div className="text-[11px] opacity-75">Balanced charcoal-gray layered workspace</div>
             </div>
           </button>
         </div>

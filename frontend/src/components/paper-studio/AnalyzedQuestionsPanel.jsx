@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { analysisApi } from '../../services/api';
+import AuroraButton from '../AuroraButton';
 
 const BLOOM_COLORS = {
   1: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border-slate-200 dark:border-slate-700',
@@ -113,9 +114,9 @@ export default function AnalyzedQuestionsPanel({
   };
 
   return (
-    <aside className="flex flex-col h-full bg-white dark:bg-[#0b1121]">
+    <aside className="flex flex-col h-full bg-white dark:bg-[#242a36]">
       {/* Header */}
-      <div className="px-4 py-3 border-b border-slate-200/80 dark:border-slate-800/80 bg-slate-50/70 dark:bg-[#0e172c] flex items-center justify-between gap-2 shrink-0">
+      <div className="px-4 py-3 border-b border-slate-200/80 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#2c3342] flex items-center justify-between gap-2 shrink-0">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-brand-600 dark:text-brand-400 shrink-0" />
@@ -131,14 +132,16 @@ export default function AnalyzedQuestionsPanel({
           </p>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
-          <button
+        <div className="flex items-center gap-1.5 shrink-0">
+          <AuroraButton
             type="button"
+            variant="secondary"
+            size="2xs"
+            hueOffset={2}
             onClick={() => setShowQuickAnalyze((s) => !s)}
-            className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 hover:bg-brand-100 dark:hover:bg-brand-900/50 transition-colors"
           >
             + Analyze
-          </button>
+          </AuroraButton>
           <button
             type="button"
             onClick={onRefresh}
@@ -167,14 +170,14 @@ export default function AnalyzedQuestionsPanel({
       {showQuickAnalyze && (
         <form
           onSubmit={handleQuickAnalyze}
-          className="p-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 space-y-2 shrink-0"
+          className="p-3 border-b border-slate-200 dark:border-slate-700/80 bg-slate-50/70 dark:bg-[#293040] space-y-2 shrink-0"
         >
           <textarea
             rows={2}
             value={quickText}
             onChange={(e) => setQuickText(e.target.value)}
             placeholder="Paste or type a question to classify with Bloom's Taxonomy..."
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full rounded-lg border border-slate-300 dark:border-slate-600/80 bg-white dark:bg-[#191e28] px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <div className="flex items-center gap-2">
             <input
@@ -184,16 +187,18 @@ export default function AnalyzedQuestionsPanel({
               value={quickMarks}
               onChange={(e) => setQuickMarks(e.target.value)}
               placeholder="Marks"
-              className="w-20 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs"
+              className="w-20 rounded-lg border border-slate-300 dark:border-slate-600/80 bg-white dark:bg-[#191e28] px-2 py-1 text-xs"
             />
-            <button
+            <AuroraButton
               type="submit"
               disabled={analyzing || quickText.trim().length < 3}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold py-1.5 px-3 disabled:opacity-50"
+              size="xs"
+              hueOffset={1}
+              className="flex-1"
             >
               {analyzing ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
               {analyzing ? 'Classifying...' : 'Classify & Add'}
-            </button>
+            </AuroraButton>
           </div>
           {quickError && <p className="text-[11px] text-rose-600">{quickError}</p>}
         </form>
@@ -209,7 +214,7 @@ export default function AnalyzedQuestionsPanel({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search analyzed questions..."
             aria-label="Search analyzed questions"
-            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-slate-50 dark:bg-[#070b17] text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600/80 bg-slate-50 dark:bg-[#191e28] text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
         </div>
 
@@ -218,7 +223,7 @@ export default function AnalyzedQuestionsPanel({
             aria-label="Filter by Bloom level"
             value={bloomFilter}
             onChange={(e) => setBloomFilter(e.target.value)}
-            className="flex-1 h-7 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#080d1c] px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200"
+            className="flex-1 h-7 rounded-lg border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#191e28] px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200"
           >
             <option value="all">All Bloom Levels</option>
             <option value="1">L1 Remember</option>
@@ -233,7 +238,7 @@ export default function AnalyzedQuestionsPanel({
             aria-label="Filter by verification status"
             value={verifiedFilter}
             onChange={(e) => setVerifiedFilter(e.target.value)}
-            className="flex-1 h-7 rounded-lg border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#080d1c] px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200"
+            className="flex-1 h-7 rounded-lg border border-slate-200 dark:border-slate-600/80 bg-white dark:bg-[#191e28] px-2 text-[11px] font-medium text-slate-700 dark:text-slate-200"
           >
             <option value="all">Model + Verified</option>
             <option value="verified">Teacher-Verified Only</option>
@@ -337,16 +342,18 @@ export default function AnalyzedQuestionsPanel({
                     {item.subject || item.branch || item.source_type}
                   </span>
 
-                  <div className="flex items-center gap-1 shrink-0">
-                    <button
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <AuroraButton
                       type="button"
+                      variant="secondary"
+                      size="2xs"
+                      hueOffset={1}
                       onClick={() => handleCopy(item)}
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition-colors"
                     >
                       {copiedId === item.id ? (
                         <>
-                          <Check className="w-3 h-3 text-emerald-600" />
-                          <span className="text-emerald-600 font-semibold">Copied</span>
+                          <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-300" />
+                          <span className="text-emerald-600 dark:text-emerald-300 font-semibold">Copied</span>
                         </>
                       ) : (
                         <>
@@ -354,27 +361,30 @@ export default function AnalyzedQuestionsPanel({
                           <span>Copy</span>
                         </>
                       )}
-                    </button>
+                    </AuroraButton>
 
-                    <button
+                    <AuroraButton
                       type="button"
+                      variant="secondary"
+                      size="2xs"
+                      hueOffset={3}
                       onClick={() => onInsertQuestion(item, 'cursor')}
                       title="Insert question at current cursor position"
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition-colors"
                     >
                       <CornerDownRight className="w-3 h-3" />
                       <span>Cursor</span>
-                    </button>
+                    </AuroraButton>
 
-                    <button
+                    <AuroraButton
                       type="button"
+                      size="2xs"
+                      hueOffset={4}
                       onClick={() => onInsertQuestion(item, 'append_row')}
                       title="Insert directly as a structured question row"
-                      className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-[11px] font-semibold transition-colors"
                     >
                       <PlusCircle className="w-3 h-3" />
                       <span>Insert</span>
-                    </button>
+                    </AuroraButton>
                   </div>
                 </div>
               </article>

@@ -9,7 +9,6 @@ from typing import Optional, List, Dict, Any
 # 1. Robustness & Consistency Engine (13.3 A)
 class RobustnessTestRequest(BaseModel):
     question_text: str = Field(..., min_length=5, max_length=5000)
-    engine_mode: str = Field(default="gemini", description="gemini or local_ml")
 
 
 class ParaphraseResult(BaseModel):
@@ -126,7 +125,6 @@ class QuestionUpgraderResponse(BaseModel):
 # 4. Compound-Question Decomposition (13.8)
 class DecompositionRequest(BaseModel):
     question_text: str = Field(..., min_length=5, max_length=5000)
-    engine_mode: str = Field(default="gemini", description="gemini or local_ml")
 
 
 class DecomposedComponent(BaseModel):

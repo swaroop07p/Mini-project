@@ -10,6 +10,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { getErrorMessage, questionBankApi } from '../services/api';
 import { BLOOM_LEVELS } from '../utils/bloom';
 import { BloomBadge } from '../components/BloomBadge';
+import AuroraButton from '../components/AuroraButton';
 
 export default function QuestionBankPage() {
   const { capabilities } = useAuth();
@@ -126,14 +127,15 @@ export default function QuestionBankPage() {
           </div>
         </div>
 
-        <button
+        <AuroraButton
           type="button"
           onClick={() => setShowAdd((prev) => !prev)}
-          className="btn-primary text-xs sm:text-sm"
+          size="md"
+          hueOffset={1}
         >
           <Plus className="w-4 h-4" />
           {showAdd ? 'Close Form' : 'Add Question'}
-        </button>
+        </AuroraButton>
       </div>
 
       {error && (
@@ -233,12 +235,12 @@ export default function QuestionBankPage() {
           </div>
 
           <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => setShowAdd(false)} className="btn-secondary">
+            <AuroraButton type="button" variant="secondary" size="sm" hueOffset={5} onClick={() => setShowAdd(false)}>
               Cancel
-            </button>
-            <button type="submit" disabled={creating} className="btn-primary">
+            </AuroraButton>
+            <AuroraButton type="submit" disabled={creating} size="sm" hueOffset={2}>
               {creating ? 'Saving...' : 'Save Question'}
-            </button>
+            </AuroraButton>
           </div>
         </form>
       )}

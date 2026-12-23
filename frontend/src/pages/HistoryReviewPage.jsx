@@ -18,6 +18,7 @@ import {
 } from '../services/api';
 import { BloomBadge, StatusBadge } from '../components/BloomBadge';
 import FeedbackModal from '../components/FeedbackModal';
+import AuroraButton from '../components/AuroraButton';
 
 export default function HistoryReviewPage() {
   const { user } = useAuth();
@@ -100,16 +101,19 @@ export default function HistoryReviewPage() {
           { id: 'single', label: `Saved Single Analyses (${singleHistory.length})`, icon: History },
           { id: 'batches', label: `Processed Papers / CSVs (${batches.length})`, icon: FileSpreadsheet },
           { id: 'feedback', label: `Feedback & Review Queue (${feedbackList.length})`, icon: Flag },
-        ].map(({ id, label, icon: Icon }) => (
-          <button
+        ].map(({ id, label, icon: Icon }, idx) => (
+          <AuroraButton
             key={id}
             type="button"
+            variant="secondary"
+            active={tab === id}
+            size="sm"
+            hueOffset={idx * 2}
             onClick={() => setTab(id)}
-            className={`pill-tab ${tab === id ? 'pill-tab-active' : 'pill-tab-idle'}`}
           >
             <Icon className="w-4 h-4" />
             <span>{label}</span>
-          </button>
+          </AuroraButton>
         ))}
       </div>
 
@@ -146,30 +150,36 @@ export default function HistoryReviewPage() {
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                      <button
+                      <AuroraButton
                         type="button"
+                        variant="secondary"
+                        size="xs"
+                        hueOffset={1}
                         onClick={() => setFeedbackTarget(item)}
-                        className="btn-secondary text-xs py-1.5 px-2.5 min-h-[34px]"
                       >
                         <Flag className="w-3.5 h-3.5 text-amber-500" />
                         Correct
-                      </button>
-                      <button
+                      </AuroraButton>
+                      <AuroraButton
                         type="button"
+                        variant="secondary"
+                        size="xs"
+                        hueOffset={2}
                         onClick={() => reportsApi.downloadCsv(item.id, `analysis_${item.id.slice(0, 6)}.csv`)}
-                        className="btn-secondary text-xs py-1.5 px-2.5 min-h-[34px]"
                       >
                         <Download className="w-3.5 h-3.5" />
                         CSV
-                      </button>
-                      <button
+                      </AuroraButton>
+                      <AuroraButton
                         type="button"
+                        variant="secondary"
+                        size="xs"
+                        hueOffset={3}
                         onClick={() => reportsApi.downloadPdf(item.id, `analysis_${item.id.slice(0, 6)}.pdf`)}
-                        className="btn-secondary text-xs py-1.5 px-2.5 min-h-[34px]"
                       >
                         <Download className="w-3.5 h-3.5" />
                         PDF
-                      </button>
+                      </AuroraButton>
                       <button
                         type="button"
                         onClick={() => handleDeleteSingle(item.id)}
@@ -205,22 +215,25 @@ export default function HistoryReviewPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <button
+                      <AuroraButton
                         type="button"
+                        variant="secondary"
+                        size="sm"
+                        hueOffset={1}
                         onClick={() => reportsApi.downloadCsv(b.job_id, `paper_${b.job_id.slice(0, 6)}.csv`)}
-                        className="btn-secondary text-xs"
                       >
                         <Download className="w-3.5 h-3.5" />
                         CSV Report
-                      </button>
-                      <button
+                      </AuroraButton>
+                      <AuroraButton
                         type="button"
+                        size="sm"
+                        hueOffset={3}
                         onClick={() => reportsApi.downloadPdf(b.job_id, `paper_${b.job_id.slice(0, 6)}.pdf`)}
-                        className="btn-primary text-xs"
                       >
                         <Download className="w-3.5 h-3.5" />
                         PDF Report
-                      </button>
+                      </AuroraButton>
                     </div>
                   </div>
                 ))
@@ -279,22 +292,28 @@ export default function HistoryReviewPage() {
 
                     {canReview && f.status === 'pending' && (
                       <div className="flex items-center gap-2 shrink-0">
-                        <button
+                        <AuroraButton
                           type="button"
+                          variant="secondary"
+                          tone="emerald"
+                          size="xs"
+                          hueOffset={4}
                           onClick={() => handleReviewFeedback(f.id, 'approved')}
-                          className="btn-secondary text-xs text-emerald-700 border-emerald-300 py-1.5 min-h-[34px]"
                         >
                           <Check className="w-3.5 h-3.5" />
                           Approve
-                        </button>
-                        <button
+                        </AuroraButton>
+                        <AuroraButton
                           type="button"
+                          variant="secondary"
+                          tone="rose"
+                          size="xs"
+                          hueOffset={5}
                           onClick={() => handleReviewFeedback(f.id, 'rejected')}
-                          className="btn-secondary text-xs text-rose-700 border-rose-300 py-1.5 min-h-[34px]"
                         >
                           <X className="w-3.5 h-3.5" />
                           Reject
-                        </button>
+                        </AuroraButton>
                       </div>
                     )}
                   </div>
