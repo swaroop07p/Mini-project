@@ -16,12 +16,12 @@ import {
   ScrollText,
   Search,
   Settings,
-  Sparkles,
   Sun,
   X,
 } from 'lucide-react';
 import { DockSidebarNav, FloatingDockTooltip } from './DockNav';
 import AuroraButton from './AuroraButton';
+import BrandLogo from './BrandLogo';
 import { useAuth } from '../contexts/AuthContext';
 import { useTheme } from '../contexts/ThemeContext';
 
@@ -90,7 +90,7 @@ export default function AppLayout() {
         {!collapsed && (
           <Link to="/" className="flex items-center gap-2.5 group min-w-0">
             <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-brand-600 to-teal-500 flex items-center justify-center text-white shadow-sm shrink-0">
-              <Sparkles className="w-4 h-4" aria-hidden="true" />
+              <BrandLogo className="w-4 h-4" />
             </div>
             <div className="min-w-0">
               <div className="text-sm font-extrabold tracking-tight text-slate-900 dark:text-white leading-none truncate">

@@ -25,6 +25,8 @@ import { publicApi, getErrorMessage } from '../services/api';
 import { BLOOM_LEVELS, SAMPLE_QUESTIONS } from '../utils/bloom';
 import PredictionResultCard from '../components/PredictionResultCard';
 import AuroraButton from '../components/AuroraButton';
+import LiquidWordmarkFooter from '../components/LiquidWordmarkFooter';
+import BrandLogo from '../components/BrandLogo';
 
 export default function HomePage() {
   const { isAuthenticated, user, capabilities } = useAuth();
@@ -88,7 +90,7 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-600 via-indigo-600 to-teal-500 flex items-center justify-center text-white shadow-glow">
-              <Sparkles className="w-5 h-5" aria-hidden="true" />
+              <BrandLogo className="w-5 h-5" />
             </div>
             <div>
               <span className="font-extrabold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white">
@@ -101,16 +103,16 @@ export default function HomePage() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600 dark:text-slate-300" aria-label="Primary">
-            <a href="#analyzer" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+            <a href="#analyzer" className="hover:text-brand-600 hover:underline  dark:hover:text-brand-400 transition-colors">
               Analyzer
             </a>
-            <a href="#how-it-works" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+            <a href="#how-it-works" className="hover:text-brand-600 hover:underline  dark:hover:text-brand-400 transition-colors">
               How It Works
             </a>
-            <a href="#bloom-framework" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+            <a href="#bloom-framework" className="hover:text-brand-600 hover:underline  dark:hover:text-brand-400 transition-colors">
               Bloom&apos;s Taxonomy
             </a>
-            <a href="#domains" className="hover:text-brand-600 dark:hover:text-brand-400 transition-colors">
+            <a href="#domains" className="hover:text-brand-600 hover:underline dark:hover:text-brand-400 transition-colors">
               Supported Domains
             </a>
           </nav>
@@ -475,22 +477,11 @@ export default function HomePage() {
         </section>
       </main>
 
-      {/* Attribution & Limitations Footer (prompt.md Section 7.5 & 25.1) */}
-      <footer className="border-t border-slate-200/80 dark:border-slate-700/80 py-8 px-4 sm:px-6 text-xs text-slate-500 dark:text-slate-400 bg-white/80 dark:bg-[#181c25]/90 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <p className="font-semibold text-slate-700 dark:text-slate-300">
-              Question Intelligence System — Explainable Assessment Analytics
-            </p>
-            <p>
-              Dataset attribution: CogBench (CC BY 4.0) · Note: CogBench contains predominantly silver-labelled items (~26,360) alongside 739 human-derived items. Predictions estimate suggested cognitive demand and assist, never replace, educator judgement.
-            </p>
-          </div>
-          <div className="shrink-0 font-mono text-[11px]">
-            Model v{capabilities?.version || '2.0.0'}
-          </div>
-        </div>
-      </footer>
+      {/* Liquid Animated Footer with Public Navigation Links */}
+      <LiquidWordmarkFooter
+        modelVersion={capabilities?.version || '2.0.0'}
+        isAuthenticated={isAuthenticated}
+      />
     </div>
   );
 }

@@ -7,8 +7,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import TeacherRoute from './components/TeacherRoute';
 import AppLayout from './components/AppLayout';
 import HomePage from './pages/HomePage';
-import LoginPage from './pages/LoginPage';
-import SignupPage from './pages/SignupPage';
+import AuthPortalPage from './pages/AuthPortalPage';
 import HoneycombBackground from './components/HoneycombBackground';
 
 // Lazy-loaded authenticated modules for fast initial homepage load & lag-free navigation
@@ -43,8 +42,11 @@ export default function App() {
             <Routes>
               {/* Public First Route (Homepage + Guest Analyzer) */}
               <Route path="/" element={<HomePage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/signup" element={<SignupPage />} />
+              {/* Shared Morphing Auth Portal keeping liquid cyan wave alive between /login <-> /signup */}
+              <Route element={<AuthPortalPage />}>
+                <Route path="/login" element={null} />
+                <Route path="/signup" element={null} />
+              </Route>
 
               {/* Protected Workspace Shell */}
               <Route
