@@ -112,8 +112,8 @@ export default function HomePage() {
             <a href="#bloom-framework" className="hover:text-brand-600 hover:underline  dark:hover:text-brand-400 transition-colors">
               Bloom&apos;s Taxonomy
             </a>
-            <a href="#domains" className="hover:text-brand-600 hover:underline dark:hover:text-brand-400 transition-colors">
-              Supported Domains
+            <a href="#workspace" className="hover:text-brand-600 hover:underline dark:hover:text-brand-400 transition-colors">
+              Educator Workspace
             </a>
           </nav>
 
@@ -155,7 +155,7 @@ export default function HomePage() {
             <div className="text-center max-w-3xl mx-auto space-y-4">
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50/90 dark:bg-indigo-500/15 border border-brand-200/80 dark:border-indigo-400/30 text-brand-700 dark:text-indigo-200 text-xs font-bold shadow-sm">
                 <BrainCircuit className="w-4 h-4 text-brand-600 dark:text-indigo-400" aria-hidden="true" />
-                <span>CogBench-Trained · Engineering Academics Ready · Zero External LLM Dependency</span>
+                <span>CogBench-Trained · Engineering Academics Ready</span>
               </div>
               <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.12]">
                 Beyond Bloom Classification:{' '}
@@ -318,7 +318,7 @@ export default function HomePage() {
         </section>
 
         {/* How It Works */}
-        <section id="how-it-works" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-700/75 bg-white/35 dark:bg-[#1f2531]/65 backdrop-blur-[2px]">
+        <section id="how-it-works" className="py-12 px-4 sm:px-6 backdrop-blur-[0px]">
           <div className="max-w-6xl mx-auto space-y-8">
             <div className="max-w-2xl">
               <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
@@ -409,68 +409,57 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Supported Domains & Educator Tools */}
-        <section id="domains" className="py-12 px-4 sm:px-6 border-t border-slate-200/80 dark:border-slate-700/75 bg-white/35 dark:bg-[#1f2531]/65 backdrop-blur-[2px]">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-            <div className="space-y-4">
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                Supported Engineering Branches &amp; Academic Domains
-              </h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400">
-                Trained on CogBench across 16 multi-disciplinary subjects and extended with hierarchical Engineering curriculum profiles:
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {(capabilities?.engineering_branches || []).map((b) => (
-                  <div key={b.code} className="surface-muted p-3.5 flex items-center justify-between">
-                    <div>
-                      <div className="text-xs font-bold text-brand-700 dark:text-brand-300">{b.code}</div>
-                      <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">{b.name}</div>
-                    </div>
-                    <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-                      {b.subjects_count} courses
-                    </span>
-                  </div>
-                ))}
+        {/* Educator Workspace Showcase */}
+        <section id="workspace" className="py-12 px-4 sm:px-6 backdrop-blur-[0px]">
+          <div className="max-w-6xl mx-auto">
+            <div className="surface-card p-6 sm:p-8 border-brand-200 dark:border-brand-800/70 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+              <div className="lg:col-span-5 space-y-4">
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                  <Lock className="w-4 h-4" aria-hidden="true" />
+                  <span>Unlock Educator &amp; Assessment Workspace</span>
+                </div>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                  Sign up for full paper analysis &amp; Cognitive Lab
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Move beyond single-question checks with full CSV &amp; PDF exam workflows, teacher-only Paper Studio templates, and automated Bloom balancing.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <AuroraButton
+                    to={isAuthenticated ? '/dashboard' : '/signup'}
+                    variant="primary"
+                    size="md"
+                    hueOffset={1}
+                  >
+                    {isAuthenticated ? 'Go to Dashboard' : 'Create Free Educator Account'}
+                    <ArrowRight className="w-4 h-4" />
+                  </AuroraButton>
+                  {!isAuthenticated && (
+                    <AuroraButton to="/login" variant="secondary" size="md" hueOffset={3}>
+                      Sign In
+                    </AuroraButton>
+                  )}
+                </div>
               </div>
-            </div>
 
-            <div className="surface-card p-6 space-y-5 border-brand-200 dark:border-brand-800/70">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
-                <Lock className="w-4 h-4" aria-hidden="true" />
-                <span>Unlock Educator &amp; Assessment Workspace</span>
-              </div>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                Sign up for full paper analysis &amp; Cognitive Lab
-              </h3>
-              <ul className="space-y-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+              <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {[
                   { icon: FileSpreadsheet, text: 'Batch CSV upload with column mapping & blank-row flagging' },
                   { icon: FileText, text: 'PDF exam paper segmentation, marks extraction & review screen' },
                   { icon: BarChart3, text: 'Marks-weighted Bloom analytics & downloadable CSV/PDF reports' },
                   { icon: FlaskConical, text: 'Cognitive Robustness testing, Upgrader, Decomposition & Blueprint Optimiser' },
-                  { icon: CheckCircle2, text: 'Personal Question Bank, History & Human–AI Feedback Review Queue' },
+                  { icon: CheckCircle2, text: 'Personal Question Bank, History & Human–AI Feedback Review Queue', wide: true },
                 ].map((f, i) => (
-                  <li key={i} className="flex items-start gap-2.5">
+                  <div
+                    key={i}
+                    className={`surface-muted p-3.5 flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 ${
+                      f.wide ? 'sm:col-span-2' : ''
+                    }`}
+                  >
                     <f.icon className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{f.text}</span>
-                  </li>
+                    <span className="leading-snug">{f.text}</span>
+                  </div>
                 ))}
-              </ul>
-              <div className="flex flex-wrap gap-3 pt-2">
-                <AuroraButton
-                  to={isAuthenticated ? '/dashboard' : '/signup'}
-                  variant="primary"
-                  size="md"
-                  hueOffset={1}
-                >
-                  {isAuthenticated ? 'Go to Dashboard' : 'Create Free Educator Account'}
-                  <ArrowRight className="w-4 h-4" />
-                </AuroraButton>
-                {!isAuthenticated && (
-                  <AuroraButton to="/login" variant="secondary" size="md" hueOffset={3}>
-                    Sign In
-                  </AuroraButton>
-                )}
               </div>
             </div>
           </div>

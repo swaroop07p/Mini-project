@@ -125,9 +125,4 @@ export const SAMPLE_QUESTIONS = [
     branch: 'EEE',
     text: 'Calculate the equivalent Thevenin voltage and resistance across load terminals A-B for the given circuit.',
   },
-  {
-    label: 'OOD Check',
-    branch: '',
-    text: 'What is the best pizza topping for a Friday night party?',
-  },
 ];

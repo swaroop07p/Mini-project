@@ -249,8 +249,8 @@ export default function LiquidWordmarkFooter({ modelVersion = '2.0.0', isAuthent
           <a href="#bloom-framework" className="hover:text-brand-600 hover:underline  dark:hover:text-cyan-300 transition-colors">
             Bloom&apos;s Taxonomy
           </a>
-          <a href="#domains" className="hover:text-brand-600 hover:underline  dark:hover:text-cyan-300 transition-colors">
-            Supported Domains
+          <a href="#workspace" className="hover:text-brand-600 hover:underline  dark:hover:text-cyan-300 transition-colors">
+            Educator Workspace
           </a>
           <span className="hidden sm:inline text-slate-300 dark:text-slate-600" aria-hidden="true">
             |
